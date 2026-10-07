@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Critters &amp; Aura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Bungee&family=Lexend:wght@400;600;800&display=swap">
+<style>
+/* Layout: one screen at a time. A split "pick your player" door, then two self-contained worlds:
+   a soft sky-and-meadow board for 2nd grade, a loud sticker-brutal lilac board for 6th grade.
+   Each world commits to its own look in both light and dark hosts, so colors are set explicitly. */
+:root{
+  --home-bg:#EEEAF8; --home-ink:#1E1A2E; --home-mute:#5D5675;
+  --k-sky:#CDEBFF; --k-meadow:#E4F6D6; --k-grass:#8FD16A; --k-ink:#22324D; --k-mute:#5A6A86;
+  --k-card:#FFFFFF; --k-coral:#FF6B5B; --k-sun:#FFC83D; --k-violet:#7B5CF5; --k-lilac:#B9A8FF;
+  --k-soft:#EEF7FF; --k-good:#24A35C; --k-bad:#E2483D; --k-rod:#3FA7F5; --k-cube:#FF8A3D; --k-flat:#8E6CF7;
+  --t-bg:#B9A4FF; --t-ink:#121018; --t-card:#FFFFFF; --t-pink:#FF4FAE; --t-lemon:#F4FF52;
+  --t-cyan:#5BF0FF; --t-mint:#6CFFA8; --t-red:#FF5A4F; --t-mute:#4A4458;
+  --f-kid:"Baloo 2", "Chalkboard SE", "Comic Sans MS", system-ui, sans-serif;
+  --f-loud:"Bungee", Impact, "Arial Black", system-ui, sans-serif;
+  --f-body:"Lexend", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--home-bg);color:var(--home-ink);font-family:var(--f-body);-webkit-tap-highlight-color:transparent}
+body[data-screen="kid"]{background:linear-gradient(180deg,var(--k-sky) 0%,var(--k-meadow) 70%);color:var(--k-ink)}
+body[data-screen="teen"]{background:var(--t-bg);color:var(--t-ink)}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
+.screen{min-height:100%;box-sizing:border-box;padding-inline:16px;padding-block:20px 48px}
+.wrap{max-width:960px;margin:0 auto;display:grid;gap:18px}
+
+/* ---------- Home ---------- */
+.home-head{display:grid;gap:8px;padding-top:12px}
+.home-head h1{margin:0;font-size:clamp(2.4rem,8vw,4.4rem);line-height:.95;text-wrap:balance;font-weight:800}
+.home-head .t1{font-family:var(--f-kid);color:var(--k-violet)}
+.home-head .amp{font-family:var(--f-kid);color:var(--home-mute);font-weight:500}
+.home-head .t2{font-family:var(--f-loud);color:var(--t-pink);-webkit-text-stroke:2px var(--t-ink);paint-order:stroke fill}
+.home-head p{margin:0;color:var(--home-mute);font-size:1.05rem}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.door{text-align:left;border:0;padding:26px;display:grid;gap:10px;align-content:start;transition:transform .15s}
+.door:hover{transform:translateY(-3px)}
+.door-grade{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+.door-name{font-size:2.1rem;line-height:1}
+.door-desc{font-size:1rem;line-height:1.45;max-width:36ch}
+.door-stat{font-size:.95rem;font-weight:700}
+.kid-door{background:linear-gradient(170deg,var(--k-sky),var(--k-meadow));border-radius:30px;color:var(--k-ink);font-family:var(--f-kid);box-shadow:0 10px 0 #B7D7EE}
+.kid-door .door-name{font-weight:800;color:var(--k-violet)}
+.kid-door .door-desc{font-size:1.15rem}
+.kid-door .door-art{font-size:2.4rem;letter-spacing:.2em}
+.teen-door{background:var(--t-bg);border:3px solid var(--t-ink);box-shadow:7px 7px 0 var(--t-ink);color:var(--t-ink)}
+.teen-door .door-name{font-family:var(--f-loud);font-size:2rem;color:var(--t-lemon);-webkit-text-stroke:1.5px var(--t-ink);paint-order:stroke fill}
+.teen-door .door-art{display:flex;flex-wrap:wrap;gap:6px}
+.sticker{display:inline-block;background:var(--t-lemon);border:2px solid var(--t-ink);padding:2px 8px;font-weight:800;font-size:.8rem;transform:rotate(-2deg)}
+.sticker:nth-child(2){background:var(--t-cyan);transform:rotate(2deg)}
+.sticker:nth-child(3){background:var(--t-pink);transform:rotate(-1deg)}
+.sticker:nth-child(4){background:var(--t-mint);transform:rotate(3deg)}
+.home-foot{color:var(--home-mute);font-size:.92rem;margin:0}
+
+/* ---------- Kid world ---------- */
+#kid{font-family:var(--f-kid)}
+.k-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.k-btn{border:0;background:var(--k-card);color:var(--k-ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:1rem;box-shadow:0 4px 0 #B9CFE4}
+.k-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #B9CFE4}
+.k-stars{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--k-card);border-radius:999px;padding:6px 16px;font-weight:800;font-size:1.3rem;box-shadow:0 4px 0 #B9CFE4}
+.k-stars .star{color:var(--k-sun);font-size:1.5rem;line-height:1}
+.k-acts{display:flex;gap:8px;flex-wrap:wrap}
+.k-act{border:0;background:rgba(255,255,255,.6);color:var(--k-ink);border-radius:16px;padding:8px 14px;font-weight:700;font-size:1rem}
+.k-act[aria-pressed="true"]{background:var(--k-violet);color:#fff}
+.k-stage{background:var(--k-card);border-radius:30px;padding:20px;display:grid;gap:16px;box-shadow:0 10px 0 #C4DCEC}
+.k-guide{display:flex;align-items:center;gap:12px}
+#pip{flex:none;width:84px;height:84px}
+.pip-body{transform-origin:60px 110px}
+.pip-happy .pip-body{animation:pipjump .6s ease}
+.pip-sad .pip-body{animation:pipshake .5s ease}
+@keyframes pipjump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px) scale(1.05,.95)}70%{transform:translateY(0) scale(.95,1.05)}}
+@keyframes pipshake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.bubble{position:relative;background:var(--k-soft);border-radius:20px;padding:10px 16px;font-size:1.15rem;font-weight:700;line-height:1.3;min-width:0}
+.bubble::before{content:"";position:absolute;left:-10px;top:50%;margin-top:-10px;border:10px solid transparent;border-right-color:var(--k-soft);border-left:0}
+.k-level{display:flex;align-items:center;gap:8px;color:var(--k-mute);font-weight:700;font-size:.95rem;flex-wrap:wrap}
+.pips{display:flex;gap:4px}
+.pips i{width:12px;height:12px;border-radius:50%;background:#DDE6F0}
+.pips i.on{background:var(--k-sun)}
+.k-prompt{font-size:clamp(1.4rem,4.6vw,2rem);font-weight:800;line-height:1.2;text-wrap:balance}
+.k-prompt b{color:var(--k-violet)}
+.k-prompt .eq{display:inline-block;background:var(--k-sun);border-radius:14px;padding:0 12px;margin-right:6px}
+.k-area{display:grid;justify-items:center;gap:12px;min-width:0}
+.k-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.k-choices{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.k-choice{border:0;min-width:84px;padding:12px 20px;border-radius:20px;background:var(--k-soft);color:var(--k-ink);font-size:1.8rem;font-weight:800;box-shadow:0 5px 0 #BFD3E8;transition:transform .1s}
+.k-choice:active{transform:translateY(4px);box-shadow:0 1px 0 #BFD3E8}
+.k-choice.right{background:var(--k-good);color:#fff;box-shadow:0 5px 0 #187A43}
+.k-choice.wrong{background:#F6D3D0;color:#A23129;box-shadow:none;opacity:.7}
+.k-tool{border:0;border-radius:18px;padding:10px 18px;font-weight:800;font-size:1.3rem;color:#fff;background:var(--k-violet);box-shadow:0 5px 0 #5438C9}
+.k-tool:active{transform:translateY(4px);box-shadow:0 1px 0 #5438C9}
+.k-tool.alt{background:var(--k-soft);color:var(--k-ink);box-shadow:0 5px 0 #BFD3E8}
+.k-tool.go{background:var(--k-good);box-shadow:0 5px 0 #187A43}
+.k-tool:disabled{opacity:.4;cursor:default}
+.k-next{font-size:1.5rem;padding:12px 32px}
+.k-hint{font-weight:700;color:var(--k-coral);font-size:1.1rem;text-align:center;min-height:1.4em}
+
+/* ten frames */
+.frames{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.frame{display:grid;grid-template-columns:repeat(5,clamp(40px,10vw,56px));grid-auto-rows:clamp(40px,10vw,56px);border:4px solid var(--k-ink);border-radius:10px;background:#fff}
+.frame span{border:2px solid #C9D6E6;display:grid;place-items:center}
+.frame span i{width:72%;height:72%;border-radius:50%;background:var(--k-coral);animation:pop .25s ease both}
+.frame span i.b{background:var(--k-rod)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* base-ten mat */
+.mat{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:10px;width:100%;max-width:640px}
+.col{background:var(--k-soft);border-radius:18px;padding:10px;display:grid;grid-template-rows:auto 1fr auto;gap:8px;min-height:190px;min-width:0}
+.col h4{margin:0;text-align:center;font-size:1rem;color:var(--k-mute)}
+.col .count{text-align:center;font-weight:800;font-size:1.6rem}
+.pile{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;justify-content:center}
+.blk{border:0;padding:0;border-radius:3px}
+.flat{width:50px;height:50px;background-color:var(--k-flat);background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px);background-size:5px 5px;outline:2px solid #6A4BD8}
+.rod{width:12px;height:80px;background-color:var(--k-rod);background-image:linear-gradient(rgba(255,255,255,.55) 1px,transparent 1px);background-size:12px 8px;outline:2px solid #2B85CC}
+.cube{width:14px;height:14px;background:var(--k-cube);outline:2px solid #D96A22;margin:2px}
+.blk{animation:pop .2s ease both}
+.trade{font-weight:800;color:var(--k-violet);min-height:1.4em;font-size:1.15rem;text-align:center}
+
+/* number line */
+.line-box{width:100%;overflow-x:auto}
+.line-box svg{display:block;width:100%;min-width:520px;height:auto}
+.frog{transition:transform .35s cubic-bezier(.3,.7,.4,1)}
+.frog-in.jump{animation:frogjump .35s ease}
+@keyframes frogjump{50%{transform:translateY(-34px)}}
+.hops{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+/* coins */
+.coins{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;max-width:600px}
+.coin{border:0;background:none;padding:0;line-height:0}
+.coin svg{display:block}
+.tray{min-height:84px;width:100%;max-width:600px;border:3px dashed #B6C8DC;border-radius:20px;padding:10px;box-sizing:border-box}
+.tray-label{color:var(--k-mute);font-weight:700}
+.bank{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.bank button{border:0;background:var(--k-soft);border-radius:18px;padding:8px 10px;display:grid;justify-items:center;gap:2px;font-weight:700;color:var(--k-ink);box-shadow:0 4px 0 #BFD3E8}
+
+/* garden */
+.k-garden{background:rgba(255,255,255,.7);border-radius:24px;padding:16px 20px;display:grid;gap:8px}
+.k-garden h3{margin:0;font-size:1.2rem}
+.garden{display:flex;flex-wrap:wrap;gap:8px;font-size:2rem}
+.garden span{width:52px;height:52px;display:grid;place-items:center;background:#fff;border-radius:16px}
+.garden span.locked{background:#E6EDF3;color:#A4B3C2;font-size:1.3rem;font-weight:800}
+.k-garden p{margin:0;color:var(--k-mute);font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(34,50,77,.55);display:grid;place-items:center;padding:16px;z-index:10}
+.cele{background:#fff;border-radius:30px;padding:28px;text-align:center;display:grid;gap:10px;justify-items:center;max-width:340px;font-family:var(--f-kid);color:var(--k-ink)}
+.cele .big{font-size:5rem;line-height:1;animation:pipjump .8s ease 2}
+.cele h2{margin:0;font-size:1.8rem}
+.float-star{position:fixed;pointer-events:none;font-size:2rem;color:var(--k-sun);z-index:20;animation:rise 1s ease forwards}
+@keyframes rise{to{transform:translateY(-120px) scale(1.4);opacity:0}}
+
+/* ---------- Teen world ---------- */
+#teen{font-family:var(--f-body)}
+.t-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.t-btn{border:3px solid var(--t-ink);background:var(--t-card);color:var(--t-ink);padding:6px 12px;font-weight:800;box-shadow:3px 3px 0 var(--t-ink)}
+.t-btn:active{transform:translate(3px,3px);box-shadow:none}
+.t-btn[aria-pressed="true"]{background:var(--t-lemon)}
+.t-aura{margin-left:auto;display:flex;align-items:baseline;gap:8px;background:var(--t-ink);color:var(--t-lemon);padding:6px 14px;border:3px solid var(--t-ink);box-shadow:3px 3px 0 var(--t-pink)}
+.t-aura b{font-family:var(--f-loud);font-size:1.6rem;font-weight:400;font-variant-numeric:tabular-nums}
+.t-aura small{font-weight:800;letter-spacing:.12em;font-size:.72rem;color:#fff}
+.t-status{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.t-rank{font-family:var(--f-loud);font-size:1.15rem;background:var(--t-pink);border:3px solid var(--t-ink);padding:4px 12px;transform:rotate(-1.5deg)}
+.t-streak{font-weight:800;background:var(--t-card);border:3px solid var(--t-ink);padding:4px 10px}
+.t-bar{flex:1 1 180px;height:16px;border:3px solid var(--t-ink);background:var(--t-card);position:relative;min-width:140px}
+.t-bar i{position:absolute;left:0;top:0;bottom:0;background:var(--t-mint);transition:width .5s}
+.t-next-rank{font-size:.82rem;font-weight:600;color:var(--t-mute);width:100%}
+.t-topics{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 8px}
+.t-topic{flex:none;border:3px solid var(--t-ink);background:var(--t-card);padding:6px 12px;font-weight:800;font-size:.92rem;color:var(--t-ink)}
+.t-topic[aria-pressed="true"]{background:var(--t-ink);color:var(--t-lemon)}
+.t-topic small{font-weight:600;opacity:.7;margin-left:4px}
+.t-fanum{background:var(--t-red);color:#fff;border:3px solid var(--t-ink);padding:10px 14px;font-family:var(--f-loud);font-size:1rem;box-shadow:5px 5px 0 var(--t-ink);animation:wobble 1s ease infinite alternate}
+@keyframes wobble{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+.t-card{background:var(--t-card);border:3px solid var(--t-ink);box-shadow:8px 8px 0 var(--t-ink);padding:20px;display:grid;gap:16px;min-width:0}
+.t-meta{display:flex;gap:8px;flex-wrap:wrap}
+.t-meta span{font-weight:800;font-size:.78rem;letter-spacing:.1em;text-transform:uppercase;border:2px solid var(--t-ink);padding:2px 8px;background:var(--t-cyan)}
+.t-meta span+span{background:var(--t-lemon)}
+.t-timer{height:10px;border:2px solid var(--t-ink);position:relative}
+.t-timer i{position:absolute;left:0;top:0;bottom:0;background:var(--t-pink)}
+.t-q{font-size:clamp(1.25rem,4.4vw,1.9rem);font-weight:800;line-height:1.35;text-wrap:pretty;min-width:0}
+.t-q.math{font-family:var(--f-loud);font-weight:400;font-size:clamp(1.8rem,7vw,3rem);text-align:center;padding-block:10px}
+.t-choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.t-choice{border:3px solid var(--t-ink);background:var(--t-card);color:var(--t-ink);padding:14px 12px;font-weight:800;font-size:1.35rem;box-shadow:4px 4px 0 var(--t-ink);display:flex;gap:10px;align-items:center;justify-content:center;min-height:68px;transition:transform .08s}
+.t-choice:hover:not(:disabled){background:var(--t-lemon)}
+.t-choice:active:not(:disabled){transform:translate(4px,4px);box-shadow:none}
+.t-choice kbd{font-family:var(--f-body);font-size:.7rem;border:2px solid var(--t-ink);padding:0 5px;opacity:.55}
+.t-choice.right{background:var(--t-mint);opacity:1}
+.t-choice.wrong{background:var(--t-red);color:#fff;text-decoration:line-through}
+.t-choice:disabled{cursor:default}
+.t-choice:disabled:not(.right):not(.wrong){opacity:.45}
+.t-fb{display:grid;gap:12px}
+.t-react{margin:0;font-family:var(--f-loud);font-size:clamp(1.2rem,4vw,1.6rem);line-height:1.2}
+.t-react.good{color:#0A8F4A}
+.t-react.bad{color:#D62F25}
+.t-tea{background:#F3EEFF;border:2px solid var(--t-ink);padding:12px 14px;line-height:1.55;font-size:1.02rem}
+.t-tea b{display:block;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.t-go{justify-self:start;border:3px solid var(--t-ink);background:var(--t-pink);color:var(--t-ink);font-family:var(--f-loud);font-size:1.2rem;padding:8px 22px;box-shadow:4px 4px 0 var(--t-ink)}
+.t-go:active{transform:translate(4px,4px);box-shadow:none}
+.t-foot{font-size:.85rem;color:var(--t-mute);margin:0}
+.toast{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:30;background:var(--t-lemon);border:3px solid var(--t-ink);box-shadow:5px 5px 0 var(--t-ink);padding:10px 18px;font-family:var(--f-loud);font-size:1.15rem;color:var(--t-ink);animation:toast 2.4s ease forwards;max-width:calc(100% - 32px);text-align:center;box-sizing:border-box}
+@keyframes toast{0%{transform:translate(-50%,-20px) rotate(-3deg);opacity:0}10%,80%{transform:translate(-50%,0) rotate(-1deg);opacity:1}100%{opacity:0}}
+.aura-pop{position:fixed;pointer-events:none;z-index:25;font-family:var(--f-loud);font-size:1.6rem;-webkit-text-stroke:1.5px var(--t-ink);paint-order:stroke fill;animation:rise 1.2s ease forwards}
+
+/* fractions everywhere */
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;font-size:.86em;margin:0 .1em}
+.frac>span:first-child{border-bottom:.08em solid currentColor;padding:0 .12em .06em}
+.frac>span:last-child{padding:.06em .12em 0}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body data-screen="home">
+
+<!-- ================= HOME ================= -->
+<main id="home" class="screen">
+  <div class="wrap">
+    <header class="home-head">
+      <h1><span class="t1">Critters</span> <span class="amp">&amp;</span> <span class="t2">Aura</span></h1>
+      <p>Two math games, one for each sister. Pick your player.</p>
+    </header>
+    <div class="doors">
+      <button class="door kid-door" data-go="kid" id="doorKid">
+        <span class="door-grade">2nd grade</span>
+        <span class="door-name">Critter Quest</span>
+        <span class="door-art" aria-hidden="true">🐸🦊🐢</span>
+        <span class="door-desc">Ten frames, frog hops on the number line, base-ten blocks and coins. Pip the owl helps. Earn stars and fill your critter garden.</span>
+        <span class="door-stat" id="kidDoorStat"></span>
+      </button>
+      <button class="door teen-door" data-go="teen" id="doorTeen">
+        <span class="door-grade">6th grade</span>
+        <span class="door-name">No Cap Math</span>
+        <span class="door-art" aria-hidden="true"><span class="sticker">+500 AURA</span><span class="sticker">LOCKED IN</span><span class="sticker">FANUM TAX</span><span class="sticker">6 7</span></span>
+        <span class="door-desc">Fractions, decimals, ratios, negatives, equations, exponents, stats and geometry. Farm aura, keep your streak, dodge the Fanum tax.</span>
+        <span class="door-stat" id="teenDoorStat"></span>
+      </button>
+    </div>
+    <p class="home-foot">Progress saves on this device. Both games get harder when you're on a roll and easier when something is tricky.</p>
+  </div>
+</main>
+
+<!-- ================= KID: CRITTER QUEST ================= -->
+<section id="kid" class="screen" hidden>
+  <div class="wrap">
+    <div class="k-top">
+      <button class="k-btn" data-go="home">← Home</button>
+      <button class="k-btn" id="kSound" aria-label="Sound on">🔊</button>
+      <div class="k-stars" aria-label="Stars"><span class="star">★</span><b id="kStars">0</b></div>
+    </div>
+    <nav class="k-acts" id="kActs" aria-label="Pick a game"></nav>
+    <div class="k-stage">
+      <div class="k-guide">
+        <svg id="pip" viewBox="0 0 120 120" aria-hidden="true">
+          <ellipse cx="60" cy="114" rx="32" ry="5" fill="#22324D" opacity=".15"/>
+          <g class="pip-body">
+            <path d="M60 14c28 0 46 22 46 52s-18 46-46 46-46-16-46-46 18-52 46-52z" fill="#7B5CF5"/>
+            <path d="M30 24l9 15M90 24l-9 15" stroke="#7B5CF5" stroke-width="9" stroke-linecap="round"/>
+            <ellipse cx="60" cy="82" rx="28" ry="24" fill="#B9A8FF"/>
+            <circle cx="44" cy="52" r="14" fill="#fff"/><circle cx="76" cy="52" r="14" fill="#fff"/>
+            <circle cx="46" cy="54" r="6.5" fill="#22324D"/><circle cx="74" cy="54" r="6.5" fill="#22324D"/>
+            <circle cx="48" cy="51" r="2" fill="#fff"/><circle cx="76" cy="51" r="2" fill="#fff"/>
+            <path d="M53 66l7 8 7-8z" fill="#FFC83D"/>
+          </g>
+        </svg>
+        <div class="bubble" id="kSay">Hi! I'm Pip.</div>
+      </div>
+      <div class="k-level" id="kLevel"></div>
+      <div class="k-prompt" id="kPrompt"></div>
+      <div class="k-area" id="kArea"></div>
+      <div class="k-hint" id="kHint" aria-live="polite"></div>
+      <div class="k-actions" id="kActions"></div>
+      <div class="k-actions"><button class="k-tool go k-next" id="kNextBtn" hidden>Next ➜</button></div>
+    </div>
+    <div class="k-garden">
+      <h3>Critter Garden</h3>
+      <div class="garden" id="kGarden"></div>
+      <p id="kGardenNote"></p>
+    </div>
+  </div>
+  <div class="overlay" id="kCele" hidden>
+    <div class="cele">
+      <div class="big" id="kCeleEmoji">🐸</div>
+      <h2 id="kCeleTitle">You found a Frog!</h2>
+      <p>It moved into your Critter Garden.</p>
+      <button class="k-tool go" id="kCeleOk">Yay!</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TEEN: NO CAP MATH ================= -->
+<section id="teen" class="screen" hidden>
+  <div class="wrap">
+    <div class="t-top">
+      <button class="t-btn" data-go="home">← Home</button>
+      <button class="t-btn" id="tSpeed" aria-pressed="false" title="25 seconds per question, bonus aura for fast answers">⏱ Speedrun</button>
+      <button class="t-btn" id="tSound" aria-label="Sound on">🔊</button>
+      <div class="t-aura"><b id="tAura">0</b><small>AURA</small></div>
+    </div>
+    <div class="t-status">
+      <span class="t-rank" id="tRank">NPC</span>
+      <span class="t-streak" id="tStreak">🔥 0</span>
+      <div class="t-bar" aria-hidden="true"><i id="tBar"></i></div>
+      <span class="t-next-rank" id="tNextRank"></span>
+    </div>
+    <nav class="t-topics" id="tTopics" aria-label="Topic"></nav>
+    <div class="t-fanum" id="tFanum" hidden>⚠️ FANUM TAX ROUND: miss this one and Fanum takes 10% of your aura. Get it right for +100 bonus.</div>
+    <article class="t-card">
+      <div class="t-meta"><span id="tTopic">Fractions</span><span id="tLvl">LVL 1</span></div>
+      <div class="t-timer" id="tTimer" hidden><i id="tTimerFill"></i></div>
+      <div class="t-q" id="tQ"></div>
+      <div class="t-choices" id="tChoices"></div>
+      <div class="t-fb" id="tFb" hidden>
+        <p class="t-react" id="tReact"></p>
+        <div class="t-tea"><b>The tea ☕</b><div id="tWhy"></div></div>
+        <button class="t-go" id="tNext">Next ➜</button>
+      </div>
+    </article>
+    <p class="t-foot">Keys: 1–4 to answer, Enter for next. Three right in a row on a topic levels it up.</p>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+const M = '−'; // real minus sign
+const sn = n => n < 0 ? M + Math.abs(n) : String(n);
+const fmt = n => { const s = String(Number(n.toFixed(4))); return s.startsWith('-') ? M + s.slice(1) : s; };
+const money = c => '$' + (c / 100).toFixed(2);
+const pretty = s => String(s).replace(/(\d+)\/(\d+)/g, '<span class="frac"><span>$1</span><span>$2</span></span>');
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('critters_aura_' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('critters_aura_' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- sound ---------- */
+let actx = null, soundOn = store.get('sound', true);
+function tone(freqs, dur = 0.11, type = 'sine') {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const t = actx.currentTime;
+    freqs.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i * dur);
+      g.gain.exponentialRampToValueAtTime(0.18, t + i * dur + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * dur + dur);
+      o.connect(g).connect(actx.destination);
+      o.start(t + i * dur); o.stop(t + i * dur + dur + 0.05);
+    });
+  } catch (e) {}
+}
+const sfx = {
+  good: () => tone([523, 659, 784]), bad: () => tone([240, 190], 0.16, 'triangle'),
+  pop: () => tone([700], 0.05), hop: () => tone([420, 620], 0.06),
+  level: () => tone([523, 659, 784, 1047], 0.1), tax: () => tone([300, 250, 200, 150], 0.12, 'square')
+};
+function syncSound() {
+  ['#kSound', '#tSound'].forEach(id => { const b = $(id); b.textContent = soundOn ? '🔊' : '🔇'; b.setAttribute('aria-label', soundOn ? 'Sound on' : 'Sound off'); });
+}
+['#kSound', '#tSound'].forEach(id => $(id).addEventListener('click', () => { soundOn = !soundOn; store.set('sound', soundOn); syncSound(); sfx.pop(); }));
+
+/* ---------- navigation ---------- */
+function go(screen) {
+  ['home', 'kid', 'teen'].forEach(s => { $('#' + s).hidden = s !== screen; });
+  document.body.dataset.screen = screen;
+  window.scrollTo(0, 0);
+  stopTimer();
+  if (screen === 'home') renderHome();
+  if (screen === 'kid') { renderKidHud(); if (!K.cur || K.done) kidNext(); }
+  if (screen === 'teen') { renderTeenHud(); if (!T.cur || T.done) teenNext(); }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
+
+function renderHome() {
+  const k = unlocked(K.stars);
+  $('#kidDoorStat').textContent = K.stars ? `★ ${K.stars} stars · ${k} critter${k === 1 ? '' : 's'} found` : 'New player';
+  $('#teenDoorStat').textContent = T.aura ? `${T.aura.toLocaleString()} aura · ${rankOf(T.aura).name}` : 'New player · rank: NPC';
+}
+
+/* =====================================================================
+   CRITTER QUEST (2nd grade)
+   ===================================================================== */
+const ACTS = { tens: 'Ten Frames', build: 'Build It', hop: 'Frog Hop', coins: 'Coin Shop' };
+const CRITTERS = [['🐸','Frog'],['🦊','Fox'],['🐢','Turtle'],['🦄','Unicorn'],['🐙','Octopus'],['🦋','Butterfly'],['🐳','Whale'],['🦔','Hedgehog'],['🐼','Panda'],['🦖','Dino'],['🐝','Bee'],['🦜','Parrot'],['🐧','Penguin'],['🦁','Lion'],['🐞','Ladybug'],['🦥','Sloth'],['🐨','Koala'],['🦩','Flamingo']];
+const STARS_PER = 12;
+const unlocked = s => Math.min(CRITTERS.length, Math.floor(s / STARS_PER));
+const savedK = store.get('kid', {});
+const K = {
+  stars: savedK.stars || 0,
+  levels: Object.assign({ tens: 1, build: 1, hop: 1, coins: 1 }, savedK.levels || {}),
+  run: {}, miss: {}, act: 'mix', last: null, cur: null, tries: 0, done: true
+};
+const saveK = () => store.set('kid', { stars: K.stars, levels: K.levels });
+
+const PRAISE = ['You got it!', 'Super thinking!', 'Hooray!', 'Wow, nice work!', 'That\'s right!', 'You\'re a math star!', 'Yes! Great job!'];
+const ENCOURAGE = ['You can do it!', 'Take your time.', 'Let\'s go!', 'Show me how you think!', 'I believe in you!'];
+
+function say(t, mood) {
+  $('#kSay').textContent = t;
+  const pip = $('#pip');
+  pip.classList.remove('pip-happy', 'pip-sad'); void pip.offsetWidth;
+  if (mood) pip.classList.add(mood === 'happy' ? 'pip-happy' : 'pip-sad');
+}
+const hint = t => { $('#kHint').textContent = t || ''; };
+
+const ONES = ['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const words = n => n < 20 ? ONES[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : '') : ONES[Math.floor(n / 100)] + ' hundred' + (n % 100 ? ' ' + words(n % 100) : '');
+
+function numChoices(ans, extra = [], min = 0) {
+  const out = [ans];
+  for (const e of extra) if (out.length < 4 && e >= min && !out.includes(e)) out.push(e);
+  for (const d of shuffle([1, -1, 2, -2, 10, -10, 3, 5])) { const v = ans + d; if (out.length < 4 && v >= min && !out.includes(v)) out.push(v); }
+  return out.sort((a, b) => a - b);
+}
+function kChoices(actions, opts, ans, fmtFn, hintText) {
+  const wrap = document.createElement('div'); wrap.className = 'k-choices';
+  opts.forEach(v => {
+    const b = document.createElement('button'); b.className = 'k-choice'; b.textContent = fmtFn ? fmtFn(v) : v; b.dataset.v = v;
+    b.addEventListener('click', () => {
+      if (K.done || b.disabled) return;
+      if (v === ans) { b.classList.add('right'); kidResult(true); }
+      else { b.classList.add('wrong'); b.disabled = true; kidResult(false, hintText); }
+    });
+    wrap.appendChild(b);
+  });
+  actions.appendChild(wrap);
+  return () => wrap.querySelectorAll('.k-choice').forEach(b => { if (Number(b.dataset.v) === ans) b.classList.add('right'); });
+}
+function tool(label, cls, fn) { const b = document.createElement('button'); b.className = 'k-tool ' + (cls || ''); b.innerHTML = label; b.addEventListener('click', () => { if (!K.done) fn(b); }); return b; }
+
+/* --- Ten frames --- */
+function framesHTML(frames) {
+  return '<div class="frames">' + frames.map(([a, b]) => '<div class="frame">' +
+    Array.from({ length: 10 }, (_, i) => `<span>${i < a ? `<i style="animation-delay:${i * 40}ms"></i>` : i < a + b ? `<i class="b" style="animation-delay:${i * 40}ms"></i>` : ''}</span>`).join('') +
+    '</div>').join('') + '</div>';
+}
+function actTens(l) {
+  let frames, ans, prompt, h;
+  if (l === 1) { const n = rand(3, 10); frames = [[n, 0]]; ans = n; prompt = 'How many dots?'; h = 'Look for 5 on the top row, then count on!'; }
+  else if (l === 2) { const n = rand(1, 9); frames = [[n, 0]]; ans = 10 - n; prompt = 'How many more dots make <b>10</b>?'; h = 'Count the empty boxes!'; }
+  else if (l === 3) { const n = rand(11, 20); frames = [[10, 0], [n - 10, 0]]; ans = n; prompt = 'How many dots?'; h = 'A full frame is 10. Start at 10 and count on.'; }
+  else if (l === 4) { const n = rand(11, 19); frames = [[10, 0], [n - 10, 0]]; ans = 20 - n; prompt = 'How many more dots make <b>20</b>?'; h = 'Both frames full is 20. Count the empty boxes.'; }
+  else { const a = rand(4, 9), b = Math.min(10, Math.max(2, a + pick([0, 0, 1, -1]))); frames = [[a, 0], [0, b]]; ans = a + b; prompt = 'Red plus blue. How many dots in all?'; h = a === b ? `Doubles! ${a} + ${a}...` : `Near doubles! Think ${Math.min(a, b)} + ${Math.min(a, b)}, then add 1.`; }
+  let mark;
+  return {
+    prompt,
+    mount(area, act) { area.innerHTML = framesHTML(frames); mark = kChoices(act, numChoices(ans), ans, null, h); },
+    reveal() { mark(); return `It's ${ans}.`; }
+  };
+}
+
+/* --- Base-ten blocks --- */
+function actBuild(l) {
+  let target, prompt, h = '';
+  if (l === 1) { target = rand(11, 39); prompt = `Build <b>${target}</b>`; }
+  else if (l === 2) { target = rand(21, 99); prompt = Math.random() < .5 ? `Build <b>${words(target)}</b>` : `Build <b>${target}</b>`; }
+  else if (l === 3) { target = rand(100, 199); prompt = `Build <b>${target}</b>`; }
+  else if (l === 4) { target = rand(101, 999); prompt = Math.random() < .4 ? `Build <b>${words(target)}</b>` : `Build <b>${target}</b>`; }
+  else { const base = rand(105, 880), d = pick([10, 100]); target = base + d; prompt = `Build <b>${d} more</b> than <b>${base}</b>`; h = `${d === 10 ? 'Ten more means one more ten rod.' : 'A hundred more means one more hundred flat.'}`; }
+  const hasH = l >= 3;
+  const s = { h: 0, t: 0, o: 0 };
+  let area;
+  const val = () => s.h * 100 + s.t * 10 + s.o;
+  function draw(msg) {
+    const col = (name, n, cls, kind) => `<div class="col"><h4>${name}</h4><div class="pile">${Array.from({ length: n }, () => `<button class="blk ${cls}" data-kind="${kind}" aria-label="Remove one ${kind}"></button>`).join('')}</div><div class="count">${n}</div></div>`;
+    area.innerHTML = `<div class="mat" style="--cols:${hasH ? 3 : 2}">${hasH ? col('Hundreds', s.h, 'flat', 'h') : ''}${col('Tens', s.t, 'rod', 't')}${col('Ones', s.o, 'cube', 'o')}</div><div class="trade">${msg || ''}</div>`;
+  }
+  function add(k) {
+    sfx.pop(); let msg = '';
+    s[k]++;
+    if (s.o >= 10) { s.o -= 10; s.t++; msg = '10 ones make 1 ten! ✨'; }
+    if (s.t >= 10) { s.t -= 10; s.h++; msg = '10 tens make 1 hundred! ✨'; }
+    if (s.h > 9) s.h = 9;
+    draw(msg); hint('');
+  }
+  return {
+    prompt,
+    mount(a, act) {
+      area = a; draw('Tap a block to take it away.');
+      area.addEventListener('click', e => { const b = e.target.closest('.blk'); if (!b || K.done) return; s[b.dataset.kind]--; sfx.pop(); draw(); });
+      if (hasH) act.appendChild(tool('+ Hundred', '', () => add('h')));
+      act.appendChild(tool('+ Ten', '', () => add('t')));
+      act.appendChild(tool('+ One', '', () => add('o')));
+      act.appendChild(tool('Check ✓', 'go', () => {
+        const v = val();
+        if (v === target) kidResult(true);
+        else kidResult(false, v === 0 ? 'Tap the buttons to add blocks.' : `You built ${v}. ${v < target ? 'You need more.' : 'That\'s too many.'} ${h}`);
+      }));
+    },
+    reveal() { s.h = Math.floor(target / 100); s.t = Math.floor(target / 10) % 10; s.o = target % 10; draw(); const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`; return `${target} is ${hasH ? pl(s.h, 'hundred') + ', ' : ''}${pl(s.t, 'ten')} and ${pl(s.o, 'one')}.`; }
+  };
+}
+
+/* --- Frog hop number line --- */
+function actHop(l) {
+  let a, b, op;
+  if (l === 1) { b = rand(2, 9); a = rand(1, 20 - b); op = '+'; }
+  else if (l === 2) { a = rand(11, 20); b = rand(2, 9); op = '−'; }
+  else if (l === 3) { a = rand(12, 59); b = 10 * rand(1, 3) + pick([0, 0, 1, 2, 3]); op = '+'; }
+  else if (l === 4) { a = rand(15, 60); b = rand(12, 35); op = '+'; }
+  else { a = rand(45, 99); b = rand(12, 38); op = '−'; }
+  const ans = op === '+' ? a + b : a - b;
+  const steps = l <= 2 ? [-1, 1] : [-10, -1, 1, 10];
+  let lo, hi;
+  if (l <= 2) { lo = 0; hi = 20; }
+  else { lo = Math.max(0, Math.floor(Math.min(a, ans) / 10) * 10 - 10); hi = Math.ceil(Math.max(a, ans) / 10) * 10 + 10; }
+  const d = Math.abs(ans - a), tN = Math.floor(d / 10), oN = d % 10;
+  const minJumps = l <= 2 ? d : Math.min(tN + oN, oN ? tN + 1 + (10 - oN) : Infinity);
+  const X = v => 30 + (v - lo) / (hi - lo) * 940, Y = 170;
+  let pos = a; const jumps = [];
+  let svg, frog, frogIn, arcs, badge, btns = [];
+  function lineSVG() {
+    let t = '';
+    for (let v = lo; v <= hi; v++) {
+      const big = v % 10 === 0, mid = v % 5 === 0;
+      const len = big ? 22 : mid ? 15 : 9;
+      t += `<line x1="${X(v)}" y1="${Y - len / 2}" x2="${X(v)}" y2="${Y + len / 2}" stroke="#22324D" stroke-width="${big ? 3 : 2}"/>`;
+      if (big || (hi - lo <= 20)) t += `<text x="${X(v)}" y="${Y + 42}" text-anchor="middle" font-size="${big ? 26 : 20}" font-weight="${big ? 800 : 600}" fill="#22324D" font-family="Baloo 2, sans-serif">${v}</text>`;
+    }
+    return `<svg viewBox="0 0 1000 230" role="img" aria-label="Number line from ${lo} to ${hi}">
+      <line x1="20" y1="${Y}" x2="980" y2="${Y}" stroke="#22324D" stroke-width="4" stroke-linecap="round"/>
+      ${t}
+      <g id="arcs"></g>
+      <g class="frog" id="frog" style="transform:translate(${X(a)}px,${Y - 4}px)">
+        <g class="frog-in" id="frogIn">
+          <rect id="badge-bg" x="-26" y="-92" width="52" height="30" rx="10" fill="#FFC83D"/>
+          <text id="badge" x="0" y="-70" text-anchor="middle" font-size="22" font-weight="800" fill="#22324D" font-family="Baloo 2, sans-serif">${a}</text>
+          <ellipse cx="0" cy="-16" rx="24" ry="16" fill="#3DBB5A"/>
+          <ellipse cx="0" cy="-10" rx="15" ry="8" fill="#9BE57A"/>
+          <circle cx="-11" cy="-34" r="9" fill="#3DBB5A"/><circle cx="11" cy="-34" r="9" fill="#3DBB5A"/>
+          <circle cx="-11" cy="-35" r="5.5" fill="#fff"/><circle cx="11" cy="-35" r="5.5" fill="#fff"/>
+          <circle cx="-10" cy="-35" r="2.6" fill="#22324D"/><circle cx="12" cy="-35" r="2.6" fill="#22324D"/>
+          <path d="M-8 -22 q8 6 16 0" stroke="#1E7A36" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+      </g>
+    </svg>`;
+  }
+  function placeFrog(animate) {
+    frog.style.transform = `translate(${X(pos)}px,${Y - 4}px)`;
+    badge.textContent = pos;
+    if (animate) { frogIn.classList.remove('jump'); void frogIn.getBBox(); frogIn.classList.add('jump'); }
+    btns.forEach(b => { const st = Number(b.dataset.step); b.disabled = pos + st < lo || pos + st > hi; });
+  }
+  function drawArcs() {
+    let p = a;
+    arcs.innerHTML = jumps.map(st => {
+      const x1 = X(p), x2 = X(p + st); p += st;
+      const hgt = Math.min(110, 34 + Math.abs(x2 - x1) * 0.45);
+      const col = Math.abs(st) === 10 ? '#7B5CF5' : '#FF6B5B';
+      const up = st > 0;
+      return `<path d="M${x1} ${Y - 6} Q ${(x1 + x2) / 2} ${Y - 6 - hgt * 2} ${x2} ${Y - 6}" fill="none" stroke="${col}" stroke-width="4" stroke-dasharray="${up ? '0' : '8 6'}" stroke-linecap="round"/>
+              <text x="${(x1 + x2) / 2}" y="${Y - 12 - hgt}" text-anchor="middle" font-size="20" font-weight="800" fill="${col}" font-family="Baloo 2, sans-serif">${st > 0 ? '+' : '−'}${Math.abs(st)}</text>`;
+    }).join('');
+  }
+  return {
+    prompt: `<span class="eq">${a} ${op} ${b} = ?</span> Hop the frog to the answer!`,
+    mount(area, act) {
+      area.innerHTML = `<div class="line-box">${lineSVG()}</div>`;
+      svg = area.querySelector('svg'); frog = svg.querySelector('#frog'); frogIn = svg.querySelector('#frogIn'); arcs = svg.querySelector('#arcs'); badge = svg.querySelector('#badge');
+      const row = document.createElement('div'); row.className = 'hops';
+      steps.forEach(st => {
+        const btn = tool(`${st > 0 ? '+' : '−'}${Math.abs(st)}`, Math.abs(st) === 10 ? '' : 'alt', () => { pos += st; jumps.push(st); sfx.hop(); drawArcs(); placeFrog(true); hint(''); });
+        btn.dataset.step = st; btns.push(btn); row.appendChild(btn);
+      });
+      row.appendChild(tool('↩ Undo', 'alt', () => { if (!jumps.length) return; pos -= jumps.pop(); drawArcs(); placeFrog(false); }));
+      row.appendChild(tool('Check ✓', 'go', () => {
+        if (pos === ans) kidResult(true, null, jumps.length <= minJumps && d >= 10 ? 'Smart hops! +1 bonus star' : null);
+        else kidResult(false, jumps.length === 0 ? 'Tap the hop buttons to move the frog.' : pos < ans ? `The frog is on ${pos}. Not there yet. Keep hopping!` : `The frog is on ${pos}. Too far! Hop back.`);
+      }));
+      act.appendChild(row);
+      placeFrog(false);
+      if (l >= 3) hint('Tip: big hops of 10 first, then small hops.');
+    },
+    reveal() { pos = ans; jumps.length = 0; const sign = op === '+' ? 1 : -1; for (let i = 0; i < tN; i++) jumps.push(10 * sign); for (let i = 0; i < oN; i++) jumps.push(sign); drawArcs(); placeFrog(true); return `${a} ${op} ${b} = ${ans}.`; }
+  };
+}
+
+/* --- Coins --- */
+const COIN = {
+  q: { v: 25, r: 32, fill: '#D5DCE3', edge: '#8D99A6', name: 'quarter' },
+  d: { v: 10, r: 24, fill: '#DDE3E9', edge: '#8D99A6', name: 'dime' },
+  n: { v: 5, r: 28, fill: '#C9D0D6', edge: '#7E8A96', name: 'nickel' },
+  p: { v: 1, r: 25, fill: '#D88A4E', edge: '#9C5524', name: 'penny' }
+};
+function coinSVG(k) {
+  const c = COIN[k], s = c.r * 2 + 6;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-label="${c.name}"><circle cx="${s / 2}" cy="${s / 2}" r="${c.r}" fill="${c.fill}" stroke="${c.edge}" stroke-width="3"/><circle cx="${s / 2}" cy="${s / 2}" r="${c.r - 6}" fill="none" stroke="${c.edge}" stroke-width="1.5" opacity=".6"/><text x="${s / 2}" y="${s / 2 + 7}" text-anchor="middle" font-size="${c.r > 26 ? 19 : 16}" font-weight="800" fill="#22324D" font-family="Baloo 2, sans-serif">${c.v}¢</text></svg>`;
+}
+function actCoins(l) {
+  if (l <= 3) {
+    let set;
+    if (l === 1) set = { n: rand(0, 2), p: rand(1, 6) };
+    else if (l === 2) set = { d: rand(1, 3), n: rand(0, 2), p: rand(0, 5) };
+    else set = { q: rand(1, 3), d: rand(0, 2), n: rand(0, 1), p: rand(0, 4) };
+    const list = ['q', 'd', 'n', 'p'].flatMap(k => Array(set[k] || 0).fill(k));
+    const ans = list.reduce((s, k) => s + COIN[k].v, 0);
+    let mark;
+    return {
+      prompt: 'How much money is this?',
+      mount(area, act) {
+        area.innerHTML = `<div class="coins">${list.map(coinSVG).join('')}</div>`;
+        mark = kChoices(act, numChoices(ans, [list.length, ans + 5]), ans, v => v + '¢', 'Start with the biggest coin, then count on: 25, 35, 40, 41...');
+      },
+      reveal() { mark(); return `That's ${ans}¢.`; }
+    };
+  }
+  const target = l === 4 ? rand(15, 60) : rand(30, 99);
+  const tray = [];
+  const fewest = (() => { let r = target, n = 0; for (const k of ['q', 'd', 'n', 'p']) { n += Math.floor(r / COIN[k].v); r %= COIN[k].v; } return n; })();
+  let trayEl;
+  const total = () => tray.reduce((s, k) => s + COIN[k].v, 0);
+  const drawTray = () => { trayEl.innerHTML = tray.length ? `<div class="coins">${tray.map((k, i) => `<button class="coin" data-i="${i}" aria-label="Remove ${COIN[k].name}">${coinSVG(k)}</button>`).join('')}</div>` : '<span class="tray-label">Your tray is empty. Tap coins below to pay.</span>'; };
+  return {
+    prompt: `A sticker costs <b>${target}¢</b>. Tap coins to pay exactly!`,
+    mount(area, act) {
+      area.innerHTML = `<div class="tray" id="tray"></div><div class="bank">${['q', 'd', 'n', 'p'].map(k => `<button data-k="${k}">${coinSVG(k)}<span>${COIN[k].name}</span></button>`).join('')}</div>`;
+      trayEl = area.querySelector('#tray'); drawTray();
+      area.addEventListener('click', e => {
+        if (K.done) return;
+        const add = e.target.closest('.bank button'), rem = e.target.closest('.tray .coin');
+        if (add) { tray.push(add.dataset.k); sfx.pop(); drawTray(); hint(''); }
+        if (rem) { tray.splice(Number(rem.dataset.i), 1); sfx.pop(); drawTray(); }
+      });
+      act.appendChild(tool('Pay ✓', 'go', () => {
+        const t = total();
+        if (t === target) kidResult(true, null, l === 5 && tray.length <= fewest ? 'Fewest coins! +1 bonus star' : null);
+        else kidResult(false, t === 0 ? 'Tap a coin to put it in your tray.' : `You have ${t}¢. ${t < target ? `You need ${target}¢. Add more!` : `That's more than ${target}¢. Take some away.`}`);
+      }));
+    },
+    reveal() {
+      tray.length = 0; let r = target;
+      for (const k of ['q', 'd', 'n', 'p']) while (r >= COIN[k].v) { tray.push(k); r -= COIN[k].v; }
+      drawTray(); return `One way to make ${target}¢ is shown in your tray.`;
+    }
+  };
+}
+const KID = { tens: actTens, build: actBuild, hop: actHop, coins: actCoins };
+
+function renderKidActs() {
+  const opts = [['mix', 'Mix it up'], ...Object.entries(ACTS)];
+  $('#kActs').innerHTML = opts.map(([k, n]) => `<button class="k-act" data-act="${k}" aria-pressed="${K.act === k}">${n}</button>`).join('');
+}
+$('#kActs').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  K.act = b.dataset.act; renderKidActs(); kidNext();
+});
+function renderKidHud() {
+  $('#kStars').textContent = K.stars;
+  const u = unlocked(K.stars);
+  $('#kGarden').innerHTML = CRITTERS.map((c, i) => i < u ? `<span title="${c[1]}">${c[0]}</span>` : `<span class="locked">?</span>`).join('');
+  $('#kGardenNote').textContent = u >= CRITTERS.length ? 'You found every critter! Amazing!' : `${STARS_PER - (K.stars % STARS_PER)} more stars to find a new critter.`;
+  if (K.cur) {
+    const lv = K.levels[K.cur.type];
+    $('#kLevel').innerHTML = `${ACTS[K.cur.type]} · Level ${lv} <span class="pips">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
+  }
+}
+function kidNext() {
+  K.done = false; K.tries = 0;
+  const pool = K.act === 'mix' ? Object.keys(ACTS).filter(t => t !== K.last) : [K.act];
+  const type = pick(pool); K.last = type;
+  const p = KID[type](K.levels[type]); p.type = type; K.cur = p;
+  $('#kPrompt').innerHTML = p.prompt;
+  $('#kArea').innerHTML = ''; $('#kActions').innerHTML = ''; hint('');
+  $('#kNextBtn').hidden = true;
+  p.mount($('#kArea'), $('#kActions'));
+  say(pick(ENCOURAGE));
+  renderKidHud();
+}
+function floatStar(n) {
+  const el = document.createElement('div'); el.className = 'float-star'; el.textContent = '★'.repeat(n);
+  const r = $('#kStars').getBoundingClientRect(); el.style.left = (r.left - 10) + 'px'; el.style.top = (r.top + 30) + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1100);
+}
+function kidResult(ok, h, bonus) {
+  const type = K.cur.type;
+  if (ok) {
+    K.done = true;
+    const before = unlocked(K.stars);
+    let gain = K.tries === 0 ? 2 : 1;
+    if (bonus) gain++;
+    K.stars += gain; floatStar(gain); sfx.good();
+    K.miss[type] = 0; K.run[type] = (K.run[type] || 0) + (K.tries === 0 ? 1 : 0);
+    let msg = bonus ? bonus + '!' : pick(PRAISE);
+    if (K.run[type] >= 3 && K.levels[type] < 5) { K.levels[type]++; K.run[type] = 0; msg = `Level up! ${ACTS[type]} level ${K.levels[type]}!`; setTimeout(sfx.level, 350); }
+    say(msg, 'happy'); hint('');
+    if (unlocked(K.stars) > before) {
+      const c = CRITTERS[unlocked(K.stars) - 1];
+      $('#kCeleEmoji').textContent = c[0]; $('#kCeleTitle').textContent = `You found a ${c[1]}!`;
+      setTimeout(() => { $('#kCele').hidden = false; $('#kCeleOk').focus(); sfx.level(); }, 700);
+    }
+    $('#kNextBtn').hidden = false;
+  } else {
+    K.tries++; sfx.bad();
+    if (K.tries >= 2) {
+      K.done = true;
+      K.run[type] = 0; K.miss[type] = (K.miss[type] || 0) + 1;
+      const r = K.cur.reveal();
+      let msg = `${r} Let's try another one!`;
+      if (K.miss[type] >= 2 && K.levels[type] > 1) { K.levels[type]--; K.miss[type] = 0; msg = `${r} Let's practice a little more here.`; }
+      say(msg, 'sad'); hint('');
+      $('#kNextBtn').hidden = false;
+    } else { say('Almost! Try again.', 'sad'); hint(h); }
+  }
+  saveK(); renderKidHud();
+  if (K.done) $('#kNextBtn').focus({ preventScroll: true });
+}
+$('#kNextBtn').addEventListener('click', kidNext);
+$('#kCeleOk').addEventListener('click', () => { $('#kCele').hidden = true; });
+
+/* =====================================================================
+   NO CAP MATH (6th grade)
+   ===================================================================== */
+const fr = (n, d) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d) || 1; return { n: n / g, d: d / g }; };
+const fl = f => f.d === 1 ? String(f.n) : `${f.n}/${f.d}`;
+const mixed = f => `${Math.floor(f.n / f.d)} ${f.n % f.d}/${f.d}`;
+const simpTail = (top, bot, A) => (A.n !== top || A.d !== bot ? `, which simplifies to ${fl(A)}` : '') + (A.n > A.d && A.d > 1 ? ` (or ${mixed(A)} as a mixed number)` : '') + '.';
+function choices(ans, cands, gen) {
+  const out = [ans];
+  for (const c of shuffle(cands)) { if (out.length >= 4) break; if (c == null || /NaN|Infinity|undefined/.test(c)) continue; if (!out.includes(c)) out.push(c); }
+  let g = 0; while (out.length < 4 && g++ < 300) { const c = gen(); if (c != null && !out.includes(c)) out.push(c); }
+  return shuffle(out);
+}
+const nearInt = (v, f = sn, spread = [-3, -2, -1, 1, 2, 3, 4, 5, -4, 10, -10]) => () => f(v + pick(spread));
+const nz = (a, b) => { let v = 0; while (v === 0) v = rand(a, b); return v; };
+
+const GEN = {
+  fractions(l) {
+    if (l === 1) {
+      const b = pick([2, 3, 4, 5]), k = pick([2, 3]), d = b * k, a = rand(1, b - 1); let c = rand(1, d - 1); while (gcd(c, d) !== 1) c = rand(1, d - 1);
+      const big = a * k, minus = big > c && Math.random() < .4, top = minus ? big - c : big + c, A = fr(top, d);
+      const op = minus ? M : '+';
+      return { q: `${a}/${b} ${op} ${c}/${d}`, math: true, a: fl(A),
+        wrong: [fl(fr(minus ? Math.abs(a - c) || 1 : a + c, minus ? Math.max(1, d - b) : b + d)), fl(fr(minus ? Math.abs(a - c) || 1 : a + c, d)), fl(fr(top + 1, d)), fl(fr(Math.max(1, top - 1), d))],
+        gen: () => fl(fr(rand(1, 2 * d), d)),
+        why: `Get a common denominator first: ${a}/${b} = ${big}/${d}. Then ${big}/${d} ${op} ${c}/${d} = ${top}/${d}${simpTail(top, d, A)} Never add the bottoms.` };
+    }
+    if (l === 2) {
+      const b = rand(2, 9), d = rand(2, 9), a = rand(1, b - 1), c = rand(1, d - 1), A = fr(a * c, b * d);
+      const word = Math.random() < .35;
+      return { q: word ? `You ate ${a}/${b} of ${c}/${d} of a pizza 🍕. What fraction of the whole pizza did you eat?` : `${a}/${b} × ${c}/${d}`, math: !word, a: fl(A),
+        wrong: [fl(fr(a * d, b * c)), fl(fr(a + c, b + d)), fl(fr(a * c, b + d)), fl(fr(a * c + 1, b * d))],
+        gen: () => fl(fr(rand(1, b * d - 1), b * d)),
+        why: `${word ? '"Of" means multiply. ' : ''}Multiply straight across. Tops: ${a} × ${c} = ${a * c}. Bottoms: ${b} × ${d} = ${b * d}. So ${a * c}/${b * d}${simpTail(a * c, b * d, A)}` };
+    }
+    if (Math.random() < .5) {
+      const b = pick([2, 3, 4]), m = pick([2, 3, 4]), d = b * m, a = rand(1, b - 1), ans = a * m;
+      return { q: `You have ${a}/${b} of a giant Crumbl cookie 🍪. One serving is 1/${d} of a cookie. How many servings?`, a: String(ans),
+        wrong: [fl(fr(a, b * d)), String(ans + 1), String(Math.max(1, ans - 1)), String(d)], gen: nearInt(ans, String, [1, 2, 3, 5]),
+        why: `How many 1/${d}s fit in ${a}/${b}? Divide: ${a}/${b} ÷ 1/${d}. Keep, change, flip: ${a}/${b} × ${d}/1 = ${a * d}/${b} = ${ans} servings.` };
+    }
+    const b = rand(2, 9), d = rand(2, 9), a = rand(1, b - 1), c = rand(1, d - 1), A = fr(a * d, b * c);
+    return { q: `${a}/${b} ÷ ${c}/${d}`, math: true, a: fl(A),
+      wrong: [fl(fr(a * c, b * d)), fl(fr(b * c, a * d)), fl(fr(a * d + 1, b * c)), fl(fr(a * d, b * c + 1))], gen: () => fl(fr(rand(1, 3 * b * c), b * c)),
+      why: `Keep, change, flip: keep ${a}/${b}, change ÷ to ×, flip ${c}/${d} to ${d}/${c}. ${a}/${b} × ${d}/${c} = ${a * d}/${b * c}${simpTail(a * d, b * c, A)}` };
+  },
+  decimals(l) {
+    if (l === 1) {
+      const X = rand(110, 2500), tenths = Math.random() < .5, Y = tenths ? rand(2, 99) * 10 : rand(15, 999);
+      const plus = Math.random() < .6 || X <= Y, R = plus ? X + Y : X - Y, op = plus ? '+' : M;
+      return { q: `${fmt(X / 100)} ${op} ${fmt(Y / 100)}`, math: true, a: fmt(R / 100),
+        wrong: [fmt((plus ? X + Y / 10 : X - Y / 10) / 100), fmt((R + 10) / 100), fmt((R - 10) / 100), fmt((R + 100) / 100)], gen: () => fmt((R + pick([-5, 5, 1, -1, 20])) / 100),
+        why: `Line up the decimal points (add zeros so they match): ${(X / 100).toFixed(2)} ${op} ${(Y / 100).toFixed(2)} = ${(R / 100).toFixed(2)}.` };
+    }
+    if (l === 2) {
+      const P = rand(11, 99), whole = Math.random() < .4, Q = rand(2, 9), prod = P * Q, places = whole ? 1 : 2, ans = prod / 10 ** places;
+      return { q: `${fmt(P / 10)} × ${whole ? Q : fmt(Q / 10)}`, math: true, a: fmt(ans),
+        wrong: [fmt(prod / 10 ** (places - 1)), fmt(prod / 10 ** (places + 1)), fmt(ans + 1), fmt(ans + (whole ? 0.1 : 0.01))], gen: () => fmt(ans + pick([0.2, -0.2, 2, -1])),
+        why: `Multiply like whole numbers: ${P} × ${Q} = ${prod}. Count decimal places in the problem: ${whole ? '1' : '1 + 1 = 2'}. Put ${places} in the answer: ${fmt(ans)}.` };
+    }
+    const A = rand(12, 95), D = rand(2, 9), dividend = A * D;
+    return { q: `${fmt(dividend / 100)} ÷ ${fmt(D / 10)}`, math: true, a: fmt(A / 10),
+      wrong: [fmt(A / 100), fmt(A), fmt(A / 10 + 1), fmt((A - 1) / 10)], gen: () => fmt(A / 10 + pick([2, -2, 0.5])),
+      why: `Make the divisor a whole number by moving both decimal points one place right. ${fmt(dividend / 100)} ÷ ${fmt(D / 10)} becomes ${fmt(dividend / 10)} ÷ ${D} = ${fmt(A / 10)}.` };
+  },
+  ratios(l) {
+    if (l === 1) {
+      const [it, em] = pick([['boba teas', '🧋'], ['bags of hot chips', '🌶️'], ['giant cookies', '🍪'], ['phone charms', '📱'], ['slushies', '🥤'], ['friendship bracelets', '📿']]);
+      const unit = 25 * rand(6, 36), n = rand(3, 6), total = unit * n;
+      return { q: `${n} ${it} cost ${money(total)} ${em}. What's the price for 1?`, a: money(unit),
+        wrong: [money(unit + 25), money(unit - 25), money(unit + 50), money(total - unit)], gen: () => money(unit + 25 * pick([-4, -3, 3, 4, 6])),
+        why: `Unit rate = total ÷ number of items. ${money(total)} ÷ ${n} = ${money(unit)} each.` };
+    }
+    if (l === 2) {
+      const p = pick([10, 20, 25, 30, 40, 50, 60, 75]), w = 20 * rand(2, 10), ans = p * w / 100;
+      const hoodie = Math.random() < .5, f = v => hoodie ? '$' + v : String(v);
+      return { q: hoodie ? `A $${w} hoodie is ${p}% off. How many dollars do you save?` : `${p}% of your ${w} followers are bots 💀. How many bot followers?`, a: f(ans),
+        wrong: [f(p), f(w - ans), f(ans * 2), f(ans + w / 10)], gen: nearInt(ans, f, [5, -5, 10, -2, 3]),
+        why: `${p}% means ${p}/100. ${p}/100 × ${w} = ${ans}. Shortcut: 10% of ${w} is ${w / 10}, and ${p}% is ${fmt(p / 10)} of those: ${fmt(p / 10)} × ${w / 10} = ${ans}.` };
+    }
+    let r1 = rand(2, 6), r2 = rand(2, 7); while (r2 === r1 || gcd(r1, r2) !== 1) r2 = rand(2, 7);
+    const k = rand(3, 9), [A, B] = pick([['brainrot videos', 'study videos'], ['Roblox hours', 'homework hours'], ['cat memes', 'dog memes'], ['red gummies', 'blue gummies']]);
+    return { q: `The ratio of ${A} to ${B} is ${r1}:${r2}. If there are ${r1 * k} ${A}, how many ${B}?`, a: String(r2 * k),
+      wrong: [String(r1 * k + (r2 - r1)), String(r1 * k * r2), String(r2 * k + r2), String(r2 * k - r2)], gen: nearInt(r2 * k, String, [1, -1, 2, 5]),
+      why: `${r1 * k} ÷ ${r1} = ${k}, so everything got multiplied by ${k}. ${r2} × ${k} = ${r2 * k}. Adding or subtracting the difference is the trap: ratios scale by multiplying.` };
+  },
+  integers(l) {
+    if (l === 1) {
+      if (Math.random() < .5) {
+        const s = new Set(); while (s.size < 4) s.add(nz(-15, 15)); const nums = [...s], mn = Math.min(...nums);
+        return { q: 'Which number is the smallest? 🥶', a: sn(mn), wrong: nums.filter(n => n !== mn).map(sn), gen: () => null,
+          why: `On a number line, smaller means farther left. ${sn(mn)} is farthest left. With negatives, the bigger the digits, the smaller the number.` };
+      }
+      const k = rand(3, 40);
+      return { q: `|${M}${k}|`, math: true, a: String(k), wrong: [sn(-k), '0', String(k + 1)], gen: nearInt(k, String, [2, -2, 10]),
+        why: `Absolute value is the distance from 0, and distance is never negative. ${M}${k} is ${k} steps from 0.` };
+    }
+    if (l === 2) {
+      if (Math.random() < .5) {
+        const s = -rand(2, 12), r = rand(5, 20), ans = s + r;
+        return { q: `It's ${sn(s)}°F at 6 AM. By noon it warms up ${r}°. What's the temperature now?`, a: sn(ans) + '°',
+          wrong: [sn(-ans) + '°', sn(Math.abs(s) + r) + '°', sn(s - r) + '°'], gen: nearInt(ans, v => sn(v) + '°'),
+          why: `Start at ${sn(s)} and move ${r} to the right on the number line: ${sn(s)} + ${r} = ${sn(ans)}°F.` };
+      }
+      const s = rand(2, 10), dr = rand(s + 1, s + 15), ans = s - dr;
+      return { q: `It's ${s}°F outside and the temperature drops ${dr}°. What's the new temperature? 🥶`, a: sn(ans) + '°',
+        wrong: [sn(-ans) + '°', sn(s + dr) + '°', sn(ans + 1) + '°'], gen: nearInt(ans, v => sn(v) + '°'),
+        why: `Drop ${s}° to get to 0, then ${dr - s}° more below zero. ${s} ${M} ${dr} = ${sn(ans)}°F.` };
+    }
+    const a = nz(-15, 15), b = nz(-15, 15), plus = Math.random() < .5, ans = plus ? a + b : a - b;
+    const bs = b < 0 ? `(${sn(b)})` : String(b);
+    return { q: `${sn(a)} ${plus ? '+' : M} ${bs}`, math: true, a: sn(ans),
+      wrong: [sn(-ans), sn(plus ? a - b : a + b), sn(ans + 2), sn(ans - 2)], gen: nearInt(ans),
+      why: plus ? (b < 0 ? `Adding a negative is the same as subtracting: ${sn(a)} ${M} ${-b} = ${sn(ans)}.` : `Start at ${sn(a)} and move ${b} right: ${sn(ans)}.`)
+                : (b < 0 ? `Subtracting a negative is the same as adding: ${sn(a)} + ${-b} = ${sn(ans)}.` : `Start at ${sn(a)} and move ${b} left: ${sn(ans)}.`) };
+  },
+  equations(l) {
+    if (l === 1) {
+      const a = rand(5, 40), x = Math.random() < .08 ? 67 : rand(3, 50), b = x + a;
+      return { q: `x + ${a} = ${b}`, math: true, a: String(x), wrong: [String(b + a), String(b), String(x + 1), String(x - 1)], gen: nearInt(x, String),
+        why: `Undo + ${a} by subtracting ${a} from both sides: x = ${b} ${M} ${a} = ${x}.` };
+    }
+    if (l === 2) {
+      const a = rand(3, 12), x = rand(3, 15), b = a * x;
+      return { q: `${a}x = ${b}`, math: true, a: String(x), wrong: [String(b - a), String(b * a), String(x + 1), String(x + a)], gen: nearInt(x, String, [2, -2, 3]),
+        why: `${a}x means ${a} times x. Undo it by dividing both sides by ${a}: x = ${b} ÷ ${a} = ${x}.` };
+    }
+    if (Math.random() < .5) {
+      const a = rand(2, 9), y = rand(3, 12), x = a * y;
+      return { q: `x ÷ ${a} = ${y}`, math: true, a: String(x), wrong: [String(y + a), String(x + a), String(x - a), String(y)], gen: nearInt(x, String),
+        why: `Undo ÷ ${a} by multiplying both sides by ${a}: x = ${y} × ${a} = ${x}.` };
+    }
+    const a = rand(2, 9), x = rand(2, 12), c = rand(1, 20), d = a * x + c;
+    const w = [String(d - c), String(x + 1), String(x + c)]; if (Number.isInteger((d + c) / a)) w.push(String((d + c) / a));
+    return { q: `${a}x + ${c} = ${d}`, math: true, a: String(x), wrong: w, gen: nearInt(x, String, [2, -1, 3]),
+      why: `Undo the + ${c} first: ${a}x = ${d} ${M} ${c} = ${d - c}. Then divide by ${a}: x = ${d - c} ÷ ${a} = ${x}.` };
+  },
+  exponents(l) {
+    if (l === 1) {
+      const [b, e] = pick([[2, rand(3, 6)], [3, rand(2, 4)], [4, rand(2, 3)], [5, rand(2, 3)], [10, rand(2, 5)], [rand(6, 9), 2]]), ans = b ** e;
+      const w = [String(b * e), String(b + e), String(b ** (e + 1))]; if (e ** b < 1e6) w.push(String(e ** b));
+      return { q: `${b}<sup>${e}</sup>`, math: true, a: String(ans), wrong: w, gen: nearInt(ans, String, [1, -1, 2, 10]),
+        why: `${b}<sup>${e}</sup> means ${b} multiplied by itself ${e} times: ${Array(e).fill(b).join(' × ')} = ${ans}. It is not ${b} × ${e}.` };
+    }
+    if (l === 2) {
+      const a = rand(2, 12), b = rand(2, 9), c = rand(2, 9);
+      if (Math.random() < .6) return { q: `${a} + ${b} × ${c}`, math: true, a: String(a + b * c), wrong: [String((a + b) * c), String(a + b + c), String(a * b + c)], gen: nearInt(a + b * c, String),
+        why: `Multiplication comes before addition (PEMDAS). ${b} × ${c} = ${b * c}, then ${a} + ${b * c} = ${a + b * c}.` };
+      return { q: `(${a} + ${b}) × ${c}`, math: true, a: String((a + b) * c), wrong: [String(a + b * c), String(a + b + c), String(a * c + b)], gen: nearInt((a + b) * c, String),
+        why: `Parentheses first: ${a} + ${b} = ${a + b}. Then ${a + b} × ${c} = ${(a + b) * c}.` };
+    }
+    const a = rand(2, 15), b = rand(2, 5), c = rand(2, 5), d = rand(1, 9), ans = a + b * c * c - d;
+    return { q: `${a} + ${b} × ${c}<sup>2</sup> ${M} ${d}`, math: true, a: String(ans),
+      wrong: [String((a + b) * c * c - d), String(a + (b * c) ** 2 - d), String(a + b * c * 2 - d)], gen: nearInt(ans, String),
+      why: `Exponent first: ${c}<sup>2</sup> = ${c * c}. Then multiply: ${b} × ${c * c} = ${b * c * c}. Then left to right: ${a} + ${b * c * c} ${M} ${d} = ${ans}.` };
+  },
+  stats(l) {
+    if (l === 1) {
+      if (Math.random() < .5) {
+        const arr = Array.from({ length: 5 }, () => rand(3, 60)), s = arr.slice().sort((x, y) => x - y);
+        return { q: `Likes on your last 5 posts: ${arr.join(', ')}. What's the median?`, a: String(s[2]),
+          wrong: [String(arr[2]), String(s[4] - s[0]), String(s[1]), String(s[3]), String(Math.round(arr.reduce((x, y) => x + y) / 5))], gen: nearInt(s[2], String),
+          why: `Put them in order first: ${s.join(', ')}. The median is the middle one: ${s[2]}.` };
+      }
+      const arr = Array.from({ length: 5 }, () => rand(1, 12)), mx = Math.max(...arr), mn = Math.min(...arr);
+      return { q: `Your daily screen time this week (hours): ${arr.join(', ')}. What's the range? 📱`, a: String(mx - mn),
+        wrong: [String(mx), String(mn), String(mx + mn)], gen: nearInt(mx - mn, String, [1, 2, -1, 3]),
+        why: `Range = biggest ${M} smallest = ${mx} ${M} ${mn} = ${mx - mn}.` };
+    }
+    if (l === 2) {
+      let n, m, vals, last;
+      do { n = pick([4, 5]); m = rand(6, 30); vals = Array.from({ length: n - 1 }, () => Math.max(1, m + rand(-6, 6))); last = n * m - vals.reduce((x, y) => x + y); } while (last < 1 || Math.abs(last - m) > 12);
+      vals = shuffle([...vals, last]); const s = vals.slice().sort((x, y) => x - y), med = n % 2 ? s[2] : (s[1] + s[2]) / 2;
+      return { q: `Your squad's scores this round: ${vals.join(', ')}. What's the mean (average)? 🎮`, a: String(m),
+        wrong: [fmt(med), String(m + 1), String(m - 1), String(n * m)], gen: nearInt(m, String),
+        why: `Add them up: ${vals.join(' + ')} = ${n * m}. Divide by how many there are (${n}): ${n * m} ÷ ${n} = ${m}.` };
+    }
+    let m, s, x;
+    do { m = rand(78, 92); s = [rand(m - 10, m + 10), rand(m - 10, m + 10), rand(m - 10, m + 10)]; x = 4 * m - s.reduce((p, q) => p + q); } while (x < 60 || x > 100);
+    const sum = s.reduce((p, q) => p + q);
+    return { q: `Your mean on 4 quizzes is ${m}. Three scores are ${s.join(', ')}. What did you get on the 4th? 📚`, a: String(x),
+      wrong: [String(m), String(x + 4), String(x - 4), String(Math.round(sum / 3))], gen: nearInt(x, String),
+      why: `Mean × count = total. ${m} × 4 = ${4 * m}. The three you know add to ${sum}. ${4 * m} ${M} ${sum} = ${x}.` };
+  },
+  geometry(l) {
+    if (l === 1) {
+      const L = rand(3, 15), W = rand(2, 12);
+      if (Math.random() < .5) return { q: `A rectangle is ${L} cm by ${W} cm. What's the area?`, a: `${L * W} cm²`,
+        wrong: [`${2 * (L + W)} cm²`, `${L + W} cm²`, `${L * W + L} cm²`], gen: nearInt(L * W, v => `${v} cm²`),
+        why: `Area = length × width = ${L} × ${W} = ${L * W} cm². (Perimeter would be ${2 * (L + W)} cm: that's the distance around.)` };
+      return { q: `A rectangle is ${L} cm by ${W} cm. What's the perimeter?`, a: `${2 * (L + W)} cm`,
+        wrong: [`${L * W} cm`, `${L + W} cm`, `${2 * L + W} cm`], gen: nearInt(2 * (L + W), v => `${v} cm`),
+        why: `Perimeter is the whole way around: ${L} + ${W} + ${L} + ${W} = ${2 * (L + W)} cm.` };
+    }
+    if (l === 2) {
+      let b, h; do { b = rand(3, 16); h = rand(2, 14); } while ((b * h) % 2);
+      return { q: `A triangle has a base of ${b} m and a height of ${h} m. What's its area? 📐`, a: `${b * h / 2} m²`,
+        wrong: [`${b * h} m²`, `${b + h} m²`, `${b * h / 2 + b} m²`], gen: nearInt(b * h / 2, v => `${v} m²`),
+        why: `A triangle is half of a rectangle. Area = ½ × base × height. ${b} × ${h} = ${b * h}, and half of that is ${b * h / 2} m².` };
+    }
+    const L = rand(2, 9), W = rand(2, 9), H = rand(2, 9);
+    return { q: `Your sneaker box is ${L} in × ${W} in × ${H} in. What's its volume? 👟`, a: `${L * W * H} in³`,
+      wrong: [`${2 * (L * W + L * H + W * H)} in³`, `${L * W + H} in³`, `${L + W + H} in³`], gen: nearInt(L * W * H, v => `${v} in³`, [2, -2, 6, 10]),
+      why: `Volume = length × width × height = ${L} × ${W} × ${H} = ${L * W * H} cubic inches.` };
+  }
+};
+const TOPICS = { fractions: 'Fractions', decimals: 'Decimals', ratios: 'Ratios & %', integers: 'Negatives', equations: 'Equations', exponents: 'Exponents', stats: 'Stats', geometry: 'Geometry' };
+const RANKS = [[0, 'NPC'], [500, 'Lowkey Smart'], [1500, 'Locked In'], [3000, 'Sigma Solver'], [6000, 'Aura Farmer'], [10000, 'Main Character'], [16000, 'Certified GOAT'], [25000, 'Math Final Boss']];
+const rankOf = a => { let i = 0; RANKS.forEach((r, j) => { if (a >= r[0]) i = j; }); return { i, name: RANKS[i][1], next: RANKS[i + 1] }; };
+const GOOD = ['W answer.', 'No cap, that\'s correct.', 'Bussin\'. Absolutely ate.', 'It\'s giving genius.', 'The math is mathing.', 'Locked in fr.', 'Built different.', 'Slay. Next.', 'Sigma move, ngl.', 'Understood the assignment.', 'Lowkey elite. Highkey too.', 'Main character energy.'];
+const BAD = ['L. But we bounce back.', 'Not you getting cooked by this one 💀', 'Said that with full confidence 😭', 'NPC moment (temporary).', 'Delulu answer. Here\'s the real one.', 'Skill issue. A fixable one tho.', 'Respectfully... no.', 'Caught in 4K picking the wrong one.'];
+const STREAK = { 3: '3 in a row. Locked in 🔒', 5: '5 STREAK. Aura is off the charts', 7: '7 STREAK. Lowkey unstoppable', 10: '10 STREAK. Unc could never 👴', 15: '15 STREAK?? Final boss behavior', 20: '20 STREAK. Certified GOAT 🐐' };
+
+const savedT = store.get('teen', {});
+const T = {
+  aura: savedT.aura || 0, best: savedT.best || 0,
+  levels: Object.assign(Object.fromEntries(Object.keys(TOPICS).map(k => [k, 1])), savedT.levels || {}),
+  run: {}, miss: {}, topic: 'mix', streak: 0, qCount: 0, speed: false, fanum: false, cur: null, done: true, t0: 0
+};
+const saveT = () => store.set('teen', { aura: T.aura, best: T.best, levels: T.levels });
+
+function toast(t) { document.querySelectorAll('.toast').forEach(e => e.remove()); const el = document.createElement('div'); el.className = 'toast'; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2500); }
+function auraPop(delta, anchor) {
+  const el = document.createElement('div'); el.className = 'aura-pop';
+  el.textContent = (delta >= 0 ? '+' : '') + delta + ' AURA'; el.style.color = delta >= 0 ? 'var(--t-mint)' : 'var(--t-red)';
+  const r = anchor.getBoundingClientRect(); el.style.left = Math.max(8, Math.min(window.innerWidth - 200, r.left)) + 'px'; el.style.top = (r.top - 10) + 'px';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 1300);
+}
+function renderTopics() {
+  const opts = [['mix', 'Mix'], ...Object.entries(TOPICS)];
+  $('#tTopics').innerHTML = opts.map(([k, n]) => `<button class="t-topic" data-topic="${k}" aria-pressed="${T.topic === k}">${n}${k !== 'mix' ? `<small>L${T.levels[k]}</small>` : ''}</button>`).join('');
+}
+$('#tTopics').addEventListener('click', e => { const b = e.target.closest('[data-topic]'); if (!b) return; T.topic = b.dataset.topic; renderTopics(); teenNext(); });
+function renderTeenHud() {
+  $('#tAura').textContent = T.aura.toLocaleString();
+  const r = rankOf(T.aura); $('#tRank').textContent = r.name;
+  $('#tStreak').textContent = `🔥 ${T.streak}` + (T.best ? ` · best ${T.best}` : '');
+  if (r.next) { const lo = RANKS[r.i][0]; $('#tBar').style.width = Math.round((T.aura - lo) / (r.next[0] - lo) * 100) + '%'; $('#tNextRank').textContent = `${(r.next[0] - T.aura).toLocaleString()} aura to ${r.next[1]}`; }
+  else { $('#tBar').style.width = '100%'; $('#tNextRank').textContent = 'Max rank. Absolute legend.'; }
+  renderTopics();
+}
+let timerId = null;
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+const TIME = 25000;
+function startTimer() {
+  stopTimer(); $('#tTimer').hidden = false;
+  timerId = setInterval(() => {
+    const left = Math.max(0, TIME - (Date.now() - T.t0));
+    $('#tTimerFill').style.width = (left / TIME * 100) + '%';
+    if (left <= 0) teenPick(null);
+  }, 100);
+}
+function teenNext() {
+  stopTimer();
+  T.done = false; T.qCount++;
+  const topic = T.topic === 'mix' ? pick(Object.keys(TOPICS)) : T.topic, lvl = T.levels[topic];
+  const p = GEN[topic](lvl); p.topic = topic; p.lvl = lvl;
+  p.opts = p.opts || choices(p.a, p.wrong, p.gen);
+  T.cur = p;
+  T.fanum = T.qCount > 3 && T.aura >= 300 && Math.random() < .14;
+  $('#tFanum').hidden = !T.fanum;
+  $('#tTopic').textContent = TOPICS[topic]; $('#tLvl').textContent = 'LVL ' + lvl;
+  const q = $('#tQ'); q.className = 't-q' + (p.math ? ' math' : ''); q.innerHTML = pretty(p.q);
+  $('#tChoices').innerHTML = p.opts.map((o, i) => `<button class="t-choice" data-i="${i}"><kbd>${i + 1}</kbd><span>${pretty(o)}</span></button>`).join('');
+  $('#tFb').hidden = true;
+  $('#tTimer').hidden = !T.speed; $('#tTimerFill').style.width = '100%';
+  T.t0 = Date.now();
+  if (T.speed) startTimer();
+  if (T.fanum) sfx.tax();
+}
+$('#tChoices').addEventListener('click', e => { const b = e.target.closest('.t-choice'); if (b) teenPick(Number(b.dataset.i)); });
+function teenPick(i) {
+  if (T.done) return; T.done = true; stopTimer();
+  const p = T.cur, label = i == null ? null : p.opts[i], ok = label === p.a;
+  const btns = [...document.querySelectorAll('.t-choice')];
+  btns.forEach((b, j) => { b.disabled = true; if (p.opts[j] === p.a) b.classList.add('right'); else if (j === i) b.classList.add('wrong'); });
+  const prevRank = rankOf(T.aura).i;
+  let delta, react, extra = '';
+  if (ok) {
+    T.streak++; T.best = Math.max(T.best, T.streak);
+    delta = 100 + 50 * (p.lvl - 1) + Math.min(T.streak, 10) * 20;
+    const secs = (Date.now() - T.t0) / 1000;
+    if (T.speed && secs < 8) { delta += 50; extra = ` Speed bonus (${secs.toFixed(1)}s).`; }
+    if (T.fanum) { delta += 100; extra += ' You dodged the Fanum tax 😤'; }
+    react = pick(GOOD); sfx.good();
+    T.miss[p.topic] = 0; T.run[p.topic] = (T.run[p.topic] || 0) + 1;
+    if (T.run[p.topic] >= 3 && T.levels[p.topic] < 3) { T.levels[p.topic]++; T.run[p.topic] = 0; setTimeout(() => { toast(`LEVEL UP: ${TOPICS[p.topic]} L${T.levels[p.topic]} 📈`); sfx.level(); }, 500); }
+    else if (STREAK[T.streak]) setTimeout(() => toast(STREAK[T.streak]), 400);
+    if (p.a.replace(/\D/g, '').includes('67')) setTimeout(() => toast('6️⃣7️⃣ SIX SEVEN!! 🤷'), 900);
+  } else {
+    T.streak = 0;
+    if (T.fanum) { delta = -Math.round(T.aura * 0.1); extra = ' Fanum took 10% of your aura 😭'; sfx.tax(); }
+    else { delta = -50; sfx.bad(); }
+    react = i == null ? 'Time\'s up. The clock cooked you 💀' : pick(BAD);
+    T.run[p.topic] = 0; T.miss[p.topic] = (T.miss[p.topic] || 0) + 1;
+    if (T.miss[p.topic] >= 2 && T.levels[p.topic] > 1) { T.levels[p.topic]--; T.miss[p.topic] = 0; extra += ` ${TOPICS[p.topic]} dropped to L${T.levels[p.topic]} so you can lock back in.`; }
+  }
+  delta = Math.max(-T.aura, delta);
+  T.aura += delta;
+  if (delta) auraPop(delta, $('#tAura'));
+  const fb = $('#tReact'); fb.textContent = react + extra; fb.className = 't-react ' + (ok ? 'good' : 'bad');
+  $('#tWhy').innerHTML = pretty(p.why);
+  $('#tFb').hidden = false;
+  const nr = rankOf(T.aura);
+  if (nr.i > prevRank) setTimeout(() => { toast(`RANK UP: ${nr.name} ✨`); sfx.level(); }, 1200);
+  saveT(); renderTeenHud();
+  $('#tNext').focus({ preventScroll: true });
+}
+$('#tNext').addEventListener('click', teenNext);
+$('#tSpeed').addEventListener('click', () => {
+  T.speed = !T.speed; $('#tSpeed').setAttribute('aria-pressed', T.speed);
+  toast(T.speed ? 'Speedrun on: 25s per question ⏱' : 'Speedrun off. Chill mode.');
+  if (!T.done) { T.t0 = Date.now(); $('#tTimer').hidden = !T.speed; if (T.speed) startTimer(); else stopTimer(); }
+});
+document.addEventListener('keydown', e => {
+  if ($('#teen').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!T.done && /^[1-4]$/.test(e.key)) { teenPick(Number(e.key) - 1); e.preventDefault(); }
+  else if (T.done && e.key === 'Enter' && document.activeElement?.id !== 'tNext' && !document.activeElement?.closest('button')) { teenNext(); e.preventDefault(); }
+});
+
+/* ---------- boot ---------- */
+syncSound(); renderKidActs(); renderHome();
+})();
+</script>
+</body>
+</html>
