@@ -19,7 +19,12 @@ Stars unlock critters in the Critter Garden (one every 12 stars).
 Every right answer also earns coins (2 on the first try, 1 on the second, +1 for a bonus). New players start with 10.
 Coins are spent in **Pip's Arcade**:
 - **Balloon Pop** (10 coins), **Bug Bonk** (10 coins) and **Critter Match** (8 coins), with best scores saved
-- **Pip's Closet**: buy hats, sunglasses, bows and a crown (10 to 80 coins) and dress up Pip
+- **Customize** (spend coins to make the game hers):
+  - **Outfits**: hats, sunglasses, bows and a crown for the owl (10 to 80 coins)
+  - **Colors**: repaint the owl, from Bubblegum pink to Rainbow and Golden (20 to 100 coins)
+  - **Worlds**: change the background behind the math: Beach, Snow Day, Candy Land, Under the Sea, Jungle, Outer Space (30 to 60 coins)
+  - **Garden**: decorations for the Critter Garden, from a sunflower to a castle (10 to 100 coins)
+  - **Names** (free): type her name and rename the owl. The owl greets her by name
 
 ## No Cap Math (6th grade)
 Gen Alpha-flavored quiz covering 6th grade standards: fractions (including dividing fractions), decimals, ratios and percents, negative numbers, one- and two-step equations, exponents and order of operations, mean/median/range, and area/volume.

@@ -30,7 +30,7 @@ body[data-screen="kid"],body[data-screen="arcade"]{background:var(--k-meadow) li
 body[data-screen="teen"]{background:var(--t-bg);color:var(--t-ink)}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
-.screen{min-height:100%;box-sizing:border-box;padding-inline:16px;padding-block:20px 48px}
+.screen{position:relative;z-index:1;min-height:100%;box-sizing:border-box;padding-inline:16px;padding-block:20px 48px}
 .wrap{max-width:960px;margin:0 auto;display:grid;gap:18px}
 
 /* ---------- Home ---------- */
@@ -186,7 +186,17 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
 .a-game.poor .price{background:#E6EDF3;color:var(--k-mute)}
 .closet{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;background:var(--k-card);border-radius:24px;padding:16px;box-shadow:0 6px 0 #C4DCEC}
 .closet-pip svg{width:150px;height:150px;display:block}
-.a-items{flex:1 1 260px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;min-width:0}
+.shop-body{flex:1 1 260px;min-width:0;display:grid;gap:8px}
+.shop-note{margin:0;color:var(--k-mute);font-weight:700}
+.names{display:grid;gap:6px;max-width:320px}
+.names label{font-weight:800;font-size:1.05rem}
+.names input{font:inherit;font-size:1.2rem;font-weight:700;padding:8px 12px;border:3px solid #C9D6E6;border-radius:14px;color:var(--k-ink);background:#fff}
+.names input:focus{outline:none;border-color:var(--k-violet)}
+.names p{margin:6px 0 0;color:var(--k-mute);font-weight:700}
+#worldDeco{position:fixed;left:0;right:0;bottom:0;z-index:0;display:flex;justify-content:space-around;font-size:clamp(1.8rem,6vw,2.8rem);opacity:.5;pointer-events:none;padding-bottom:env(safe-area-inset-bottom,0px)}
+body:not([data-screen="kid"]):not([data-screen="arcade"]) #worldDeco{display:none}
+.decor{display:flex;flex-wrap:wrap;gap:6px;font-size:2.4rem;line-height:1.1}
+.a-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;min-width:0}
 .a-item{border:0;background:var(--k-soft);border-radius:18px;padding:10px;display:grid;justify-items:center;gap:2px;color:var(--k-ink);font-weight:700}
 .a-item .ic{font-size:2.2rem;line-height:1.1}
 .a-item small{font-weight:800;font-size:.9rem}
@@ -323,7 +333,7 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
     <div class="k-stage">
       <div class="k-guide">
         <span id="pipHolder"></span>
-        <div class="bubble" id="kSay">Hi! I'm Pip.</div>
+        <div class="bubble" id="kSay">Hi!</div>
       </div>
       <div class="k-level" id="kLevel"></div>
       <div class="k-prompt" id="kPrompt"></div>
@@ -334,6 +344,7 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
     </div>
     <div class="k-garden">
       <h3>Critter Garden</h3>
+      <div class="decor" id="kDecor" hidden></div>
       <div class="garden" id="kGarden"></div>
       <p id="kGardenNote"></p>
     </div>
@@ -356,11 +367,12 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
       <div class="k-wallet"><div class="k-stars" aria-label="Coins">🪙 <b class="goldN">0</b></div></div>
     </div>
     <div id="aMenu" class="wrap">
-      <header class="a-head"><h2>Pip's Arcade</h2><p>Spend the coins you earn doing math. Every right answer earns coins!</p></header>
+      <header class="a-head"><h2><span class="pipNameT">Pip</span>'s Arcade</h2><p>Spend the coins you earn doing math. Every right answer earns coins!</p></header>
       <p class="a-msg" id="aMsg" aria-live="polite"></p>
       <div class="a-sec"><h3>Games</h3><div class="a-games" id="aGames"></div></div>
-      <div class="a-sec"><h3>Pip's Closet</h3>
-        <div class="closet"><div class="closet-pip" id="aPip"></div><div class="a-items" id="aItems"></div></div>
+      <div class="a-sec"><h3>Customize</h3>
+        <nav class="k-acts" id="aTabs" aria-label="Shop sections"></nav>
+        <div class="closet"><div class="closet-pip" id="aPip"></div><div class="shop-body" id="aShop"></div></div>
       </div>
     </div>
     <div class="a-play" id="aPlay" hidden>
@@ -369,6 +381,8 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
     </div>
   </div>
 </section>
+
+<div id="worldDeco" aria-hidden="true"></div>
 
 <!-- ================= TEEN: NO CAP MATH ================= -->
 <section id="teen" class="screen" hidden>
@@ -459,7 +473,7 @@ function go(screen) {
   stopTimer();
   if (screen === 'home') renderHome();
   if (screen === 'arcade') { $('#aPlay').hidden = true; $('#aMenu').hidden = false; aMsg(''); renderArcade(); }
-  if (screen === 'kid') { renderKidHud(); if (!K.cur || K.done) kidNext(); }
+  if (screen === 'kid') { renderKidHud(); if (!K.cur || K.done) kidNext(); say(K.name ? `Hi ${K.name}! It's me, ${pipName()}. Let's do math!` : `Hi! I'm ${pipName()}. Let's do math!`); }
   if (screen === 'teen') { renderTeenHud(); if (!T.cur || T.done) teenNext(); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
@@ -482,9 +496,10 @@ const K = {
   stars: savedK.stars || 0,
   levels: Object.assign({ tens: 1, build: 1, hop: 1, coins: 1, clock: 1, gator: 1, skip: 1, graph: 1 }, savedK.levels || {}),
   gold: savedK.gold == null ? 10 : savedK.gold, owned: savedK.owned || [], wear: savedK.wear || {}, best: savedK.best || {},
+  color: savedK.color || 'c-purple', world: savedK.world || 'w-meadow', decor: savedK.decor || [], name: savedK.name || '', pipName: savedK.pipName || '',
   run: {}, miss: {}, act: 'mix', last: null, cur: null, tries: 0, done: true
 };
-const saveK = () => store.set('kid', { stars: K.stars, levels: K.levels, gold: K.gold, owned: K.owned, wear: K.wear, best: K.best });
+const saveK = () => store.set('kid', { stars: K.stars, levels: K.levels, gold: K.gold, owned: K.owned, wear: K.wear, best: K.best, color: K.color, world: K.world, decor: K.decor, name: K.name, pipName: K.pipName });
 
 const PRAISE = ['You got it!', 'Super thinking!', 'Hooray!', 'Wow, nice work!', 'That\'s right!', 'You\'re a math star!', 'Yes! Great job!'];
 const ENCOURAGE = ['You can do it!', 'Take your time.', 'Let\'s go!', 'Show me how you think!', 'I believe in you!'];
@@ -858,6 +873,8 @@ function renderKidHud() {
   document.querySelectorAll('.goldN').forEach(e => { e.textContent = K.gold; });
   const u = unlocked(K.stars);
   $('#kGarden').innerHTML = CRITTERS.map((c, i) => i < u ? `<span title="${c[1]}">${c[0]}</span>` : `<span class="locked">?</span>`).join('');
+  const dec = K.decor.map(id => DECOR.find(d => d.id === id)).filter(Boolean);
+  $('#kDecor').hidden = !dec.length; $('#kDecor').innerHTML = dec.map(d => `<span title="${d.name}">${d.e}</span>`).join('');
   $('#kGardenNote').textContent = u >= CRITTERS.length ? 'You found every critter! Amazing!' : `${STARS_PER - (K.stars % STARS_PER)} more stars to find a new critter.`;
   if (K.cur) {
     const lv = K.levels[K.cur.type];
@@ -932,14 +949,46 @@ const ITEMS = [
   { id: 'crown', e: '👑', name: 'Crown', cost: 80, slot: 'head' }
 ];
 const SLOT = { head: { x: 60, y: 14, s: 42 }, face: { x: 60, y: 55, s: 50 }, side: { x: 94, y: 30, s: 26 } };
+const COLORS = [
+  { id: 'c-purple', name: 'Purple', e: '💜', cost: 0, body: '#7B5CF5', belly: '#B9A8FF' },
+  { id: 'c-pink', name: 'Bubblegum', e: '🩷', cost: 20, body: '#FF6FAE', belly: '#FFC7E0' },
+  { id: 'c-blue', name: 'Sky Blue', e: '💙', cost: 20, body: '#3FA7F5', belly: '#B8E1FF' },
+  { id: 'c-teal', name: 'Mint', e: '💚', cost: 25, body: '#20B49F', belly: '#A6EDE0' },
+  { id: 'c-orange', name: 'Tangerine', e: '🧡', cost: 25, body: '#FF8A3D', belly: '#FFD3B0' },
+  { id: 'c-rainbow', name: 'Rainbow', e: '🌈', cost: 80, body: '#FF6B5B', belly: '#FFF3C4', rainbow: true },
+  { id: 'c-gold', name: 'Golden', e: '✨', cost: 100, body: '#E0A100', belly: '#FFE68A' }
+];
+const WORLDS = [
+  { id: 'w-meadow', name: 'Meadow', e: '🌼', cost: 0, sky: '#CDEBFF', ground: '#E4F6D6', deco: '🌼 🌷 🌱 🌼 🌷 🌱' },
+  { id: 'w-beach', name: 'Beach', e: '🏖️', cost: 30, sky: '#BDEBFF', ground: '#FFE9B8', deco: '🐚 🌴 🦀 ⛱️ 🐚 🌴' },
+  { id: 'w-snow', name: 'Snow Day', e: '⛄', cost: 30, sky: '#DCE9FF', ground: '#FFFFFF', deco: '❄️ ⛄ 🌲 ❄️ ⛄ 🌲' },
+  { id: 'w-candy', name: 'Candy Land', e: '🍭', cost: 40, sky: '#FFD9EE', ground: '#FFF2C9', deco: '🍭 🧁 🍬 🍩 🍭 🧁' },
+  { id: 'w-sea', name: 'Under the Sea', e: '🐠', cost: 40, sky: '#B5ECFF', ground: '#86D6F0', deco: '🐠 🫧 🐙 🐚 🫧 🐟' },
+  { id: 'w-jungle', name: 'Jungle', e: '🦜', cost: 50, sky: '#D3F5C4', ground: '#A3DC8A', deco: '🌴 🦜 🐒 🌺 🦋 🌴' },
+  { id: 'w-space', name: 'Outer Space', e: '🚀', cost: 60, sky: '#D6D0FF', ground: '#FFD8F0', deco: '🪐 ⭐ 🚀 🌙 ⭐ 🪐' }
+];
+const DECOR = [
+  { id: 'd-sunflower', name: 'Sunflower', e: '🌻', cost: 10 },
+  { id: 'd-mushroom', name: 'Mushroom', e: '🍄', cost: 10 },
+  { id: 'd-tree', name: 'Tree', e: '🌳', cost: 15 },
+  { id: 'd-pond', name: 'Lily Pond', e: '🪷', cost: 20 },
+  { id: 'd-house', name: 'Cottage', e: '🏡', cost: 40 },
+  { id: 'd-fountain', name: 'Fountain', e: '⛲', cost: 50 },
+  { id: 'd-rainbow', name: 'Rainbow', e: '🌈', cost: 60 },
+  { id: 'd-castle', name: 'Castle', e: '🏰', cost: 100 }
+];
+let pipUid = 0;
 function pipSVG(id) {
+  const c = COLORS.find(x => x.id === K.color) || COLORS[0], u = 'pipg' + (pipUid++);
+  const body = c.rainbow ? `url(#${u})` : c.body;
   const wear = Object.values(K.wear).map(itemId => { const it = ITEMS.find(x => x.id === itemId); if (!it) return ''; const p = SLOT[it.slot]; return `<text x="${p.x}" y="${p.y}" font-size="${p.s}" text-anchor="middle" dominant-baseline="central">${it.e}</text>`; }).join('');
   return `<svg ${id ? `id="${id}"` : ''} viewBox="0 -8 120 128" aria-hidden="true">
+    ${c.rainbow ? `<defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF6B5B"/><stop offset=".33" stop-color="#FFC83D"/><stop offset=".66" stop-color="#3DBB5A"/><stop offset="1" stop-color="#3FA7F5"/></linearGradient></defs>` : ''}
     <ellipse cx="60" cy="114" rx="32" ry="5" fill="#22324D" opacity=".15"/>
     <g class="pip-body">
-      <path d="M60 14c28 0 46 22 46 52s-18 46-46 46-46-16-46-46 18-52 46-52z" fill="#7B5CF5"/>
-      <path d="M30 24l9 15M90 24l-9 15" stroke="#7B5CF5" stroke-width="9" stroke-linecap="round"/>
-      <ellipse cx="60" cy="82" rx="28" ry="24" fill="#B9A8FF"/>
+      <path d="M60 14c28 0 46 22 46 52s-18 46-46 46-46-16-46-46 18-52 46-52z" fill="${body}"/>
+      <path d="M30 24l9 15M90 24l-9 15" stroke="${c.body}" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="60" cy="82" rx="28" ry="24" fill="${c.belly}"/>
       <circle cx="44" cy="52" r="14" fill="#fff"/><circle cx="76" cy="52" r="14" fill="#fff"/>
       <circle cx="46" cy="54" r="6.5" fill="#22324D"/><circle cx="74" cy="54" r="6.5" fill="#22324D"/>
       <circle cx="48" cy="51" r="2" fill="#fff"/><circle cx="76" cy="51" r="2" fill="#fff"/>
@@ -948,6 +997,13 @@ function pipSVG(id) {
     </g>
   </svg>`;
 }
+const pipName = () => K.pipName || 'Pip';
+function applyWorld() {
+  const w = WORLDS.find(x => x.id === K.world) || WORLDS[0];
+  document.body.style.setProperty('--k-sky', w.sky); document.body.style.setProperty('--k-meadow', w.ground);
+  $('#worldDeco').innerHTML = w.deco.split(' ').map(e => `<span>${e}</span>`).join('');
+}
+function renderNames() { document.querySelectorAll('.pipNameT').forEach(e => { e.textContent = pipName(); }); }
 function renderPip() { $('#pipHolder').innerHTML = pipSVG('pip'); const a = $('#aPip'); if (a) a.innerHTML = pipSVG(); }
 
 const GAMES = {
@@ -957,26 +1013,56 @@ const GAMES = {
 };
 let gameStop = null, curGame = null;
 const aMsg = t => { $('#aMsg').textContent = t || ''; };
+const SHOP_TABS = [['outfits', '👒 Outfits'], ['colors', '🎨 Colors'], ['worlds', '🌍 Worlds'], ['garden', '🌳 Garden'], ['names', '✏️ Names']];
+const SHOP_LIST = { outfits: ITEMS, colors: COLORS, worlds: WORLDS, garden: DECOR };
+let shopTab = 'outfits';
+const ownsIt = it => it.cost === 0 || K.owned.includes(it.id);
+function itemState(it) {
+  const own = ownsIt(it);
+  if (shopTab === 'outfits') return K.wear[it.slot] === it.id ? ['Wearing ✓', true] : [own ? 'Tap to wear' : '🪙 ' + it.cost, false];
+  if (shopTab === 'colors') return K.color === it.id ? ['Using ✓', true] : [own ? 'Tap to use' : '🪙 ' + it.cost, false];
+  if (shopTab === 'worlds') return K.world === it.id ? ['Using ✓', true] : [own ? 'Tap to use' : '🪙 ' + it.cost, false];
+  return K.decor.includes(it.id) ? ['In garden ✓', true] : [own ? 'Tap to add' : '🪙 ' + it.cost, false];
+}
+function renderShop() {
+  $('#aTabs').innerHTML = SHOP_TABS.map(([k, n]) => `<button class="k-act" data-tab="${k}" aria-pressed="${shopTab === k}">${n}</button>`).join('');
+  if (shopTab === 'names') {
+    $('#aShop').innerHTML = `<div class="names">
+      <label for="aKidName">Your name</label><input id="aKidName" maxlength="14" autocomplete="off" placeholder="Type your name">
+      <label for="aPipName">Your owl's name</label><input id="aPipName" maxlength="14" autocomplete="off" placeholder="Pip">
+      <p>Names are free! Your owl will say hi to you by name.</p></div>`;
+    $('#aKidName').value = K.name || ''; $('#aPipName').value = K.pipName || '';
+    return;
+  }
+  $('#aShop').innerHTML = `<div class="a-items">${SHOP_LIST[shopTab].map(it => { const [label, on] = itemState(it); return `<button class="a-item ${on ? 'worn' : ''}" data-item="${it.id}"><span class="ic">${it.e}</span>${it.name}<small>${label}</small></button>`; }).join('')}</div>` +
+    (shopTab === 'worlds' ? '<p class="shop-note">Worlds change the background behind your math.</p>' : shopTab === 'garden' ? '<p class="shop-note">Decorations show up in your Critter Garden.</p>' : '');
+}
 function renderArcade() {
   document.querySelectorAll('.goldN').forEach(e => { e.textContent = K.gold; });
   $('#aGames').innerHTML = Object.entries(GAMES).map(([k, g]) => {
     const b = K.best[k];
     return `<button class="a-game ${K.gold < g.cost ? 'poor' : ''}" data-game="${k}"><span class="ic">${g.e}</span><b>${g.name}</b><span>${g.desc}</span><span class="price">🪙 ${g.cost} to play</span><span class="best">${b == null ? 'No best score yet' : g.best === 'high' ? `Best: ${b} points` : `Best: ${b} moves`}</span></button>`;
   }).join('');
-  $('#aItems').innerHTML = ITEMS.map(it => {
-    const own = K.owned.includes(it.id), worn = K.wear[it.slot] === it.id;
-    return `<button class="a-item ${worn ? 'worn' : ''}" data-item="${it.id}"><span class="ic">${it.e}</span>${it.name}<small>${worn ? 'Wearing ✓' : own ? 'Tap to wear' : '🪙 ' + it.cost}</small></button>`;
-  }).join('');
-  renderPip();
+  renderShop(); renderPip(); renderNames();
 }
-$('#aItems').addEventListener('click', e => {
+$('#aTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; shopTab = b.dataset.tab; aMsg(''); renderShop(); });
+$('#aShop').addEventListener('input', e => {
+  if (e.target.id === 'aKidName') K.name = e.target.value.trim();
+  if (e.target.id === 'aPipName') { K.pipName = e.target.value.trim(); renderNames(); }
+  saveK();
+});
+$('#aShop').addEventListener('click', e => {
   const b = e.target.closest('[data-item]'); if (!b) return;
-  const it = ITEMS.find(x => x.id === b.dataset.item);
-  if (!K.owned.includes(it.id)) {
-    if (K.gold < it.cost) { aMsg(`You need ${it.cost - K.gold} more coins for the ${it.name}. Do some math to earn more!`); sfx.bad(); return; }
-    K.gold -= it.cost; K.owned.push(it.id); K.wear[it.slot] = it.id; sfx.level(); aMsg(`You bought the ${it.name}! Pip loves it.`);
-  } else if (K.wear[it.slot] === it.id) { delete K.wear[it.slot]; sfx.pop(); aMsg(''); }
-  else { K.wear[it.slot] = it.id; sfx.pop(); aMsg(''); }
+  const it = SHOP_LIST[shopTab].find(x => x.id === b.dataset.item);
+  const own = ownsIt(it);
+  if (!own) {
+    if (K.gold < it.cost) { aMsg(`You need ${it.cost - K.gold} more coins for ${it.name}. Do some math to earn more!`); sfx.bad(); return; }
+    K.gold -= it.cost; K.owned.push(it.id); sfx.level(); aMsg(`You bought ${it.name}! ${pipName()} loves it.`);
+  } else { sfx.pop(); aMsg(''); }
+  if (shopTab === 'outfits') { if (own && K.wear[it.slot] === it.id) delete K.wear[it.slot]; else K.wear[it.slot] = it.id; }
+  else if (shopTab === 'colors') K.color = it.id;
+  else if (shopTab === 'worlds') { K.world = it.id; applyWorld(); }
+  else { const i = K.decor.indexOf(it.id); if (own && i >= 0) K.decor.splice(i, 1); else if (i < 0) K.decor.push(it.id); }
   saveK(); renderArcade();
 });
 $('#aGames').addEventListener('click', e => { const b = e.target.closest('[data-game]'); if (b) startGame(b.dataset.game); });
@@ -1392,7 +1478,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- boot ---------- */
-syncSound(); renderKidActs(); renderPip(); renderHome();
+syncSound(); renderKidActs(); renderPip(); applyWorld(); renderNames(); renderHome();
 })();
 </script>
 </body>
