@@ -26,7 +26,7 @@
 html,body{height:100%}
 [hidden]{display:none!important}
 body{margin:0;background:var(--home-bg);color:var(--home-ink);font-family:var(--f-body);-webkit-tap-highlight-color:transparent}
-body[data-screen="kid"]{background:linear-gradient(180deg,var(--k-sky) 0%,var(--k-meadow) 70%);color:var(--k-ink)}
+body[data-screen="kid"],body[data-screen="arcade"]{background:var(--k-meadow) linear-gradient(180deg,var(--k-sky) 0,var(--k-meadow) 900px) no-repeat;color:var(--k-ink)}
 body[data-screen="teen"]{background:var(--t-bg);color:var(--t-ink)}
 button{font:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
@@ -65,14 +65,15 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
 .k-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .k-btn{border:0;background:var(--k-card);color:var(--k-ink);border-radius:999px;padding:8px 16px;font-weight:700;font-size:1rem;box-shadow:0 4px 0 #B9CFE4}
 .k-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #B9CFE4}
-.k-stars{margin-left:auto;display:flex;align-items:center;gap:6px;background:var(--k-card);border-radius:999px;padding:6px 16px;font-weight:800;font-size:1.3rem;box-shadow:0 4px 0 #B9CFE4}
+.k-stars{display:flex;align-items:center;gap:6px;background:var(--k-card);border-radius:999px;padding:6px 16px;font-weight:800;font-size:1.3rem;box-shadow:0 4px 0 #B9CFE4}
 .k-stars .star{color:var(--k-sun);font-size:1.5rem;line-height:1}
 .k-acts{display:flex;gap:8px;flex-wrap:wrap}
 .k-act{border:0;background:rgba(255,255,255,.6);color:var(--k-ink);border-radius:16px;padding:8px 14px;font-weight:700;font-size:1rem}
 .k-act[aria-pressed="true"]{background:var(--k-violet);color:#fff}
 .k-stage{background:var(--k-card);border-radius:30px;padding:20px;display:grid;gap:16px;box-shadow:0 10px 0 #C4DCEC}
 .k-guide{display:flex;align-items:center;gap:12px}
-#pip{flex:none;width:84px;height:84px}
+#pipHolder{flex:none;line-height:0}
+#pip{width:84px;height:90px}
 .pip-body{transform-origin:60px 110px}
 .pip-happy .pip-body{animation:pipjump .6s ease}
 .pip-sad .pip-body{animation:pipshake .5s ease}
@@ -154,6 +155,71 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
 .float-star{position:fixed;pointer-events:none;font-size:2rem;color:var(--k-sun);z-index:20;animation:rise 1s ease forwards}
 @keyframes rise{to{transform:translateY(-120px) scale(1.4);opacity:0}}
 
+/* new activities */
+.k-wallet{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.k-arcade{background:var(--k-sun);box-shadow:0 4px 0 #D9A21C}
+.gator{display:flex;align-items:center;justify-content:center;gap:clamp(8px,3vw,28px)}
+.gnum{background:var(--k-soft);border-radius:22px;padding:12px clamp(12px,3vw,22px);font-size:clamp(1.8rem,8vw,3rem);font-weight:800;min-width:0;text-align:center;font-variant-numeric:tabular-nums}
+.gnum.small{font-size:clamp(1.05rem,4.4vw,1.7rem)}
+.gslot{display:grid;justify-items:center;font-size:2.6rem;font-weight:800;color:var(--k-good);line-height:1}
+.gslot span{font-size:2rem}
+.trail{display:flex;flex-wrap:wrap;gap:clamp(5px,1.5vw,10px);justify-content:center;align-items:center}
+.stone{width:clamp(42px,12vw,76px);height:clamp(42px,12vw,76px);border-radius:46% 54% 50% 50%;background:#C9D3DD;display:grid;place-items:center;font-size:clamp(1rem,4vw,1.6rem);font-weight:800;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);font-variant-numeric:tabular-nums}
+.stone:nth-child(odd){transform:translateY(8px)}
+.stone.gap{background:var(--k-sun);color:var(--k-ink);animation:pipjump 1.2s ease infinite}
+.graph-box{width:100%;max-width:480px}
+.graph-box svg{display:block;width:100%;height:auto}
+
+/* arcade */
+#arcade{font-family:var(--f-kid)}
+.a-head h2{margin:0;font-size:clamp(2rem,7vw,2.8rem);color:var(--k-violet);line-height:1}
+.a-head p{margin:4px 0 0;font-weight:700;color:var(--k-mute);font-size:1.1rem}
+.a-sec{display:grid;gap:12px}
+.a-sec h3{margin:0;font-size:1.4rem}
+.a-games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.a-game{border:0;background:var(--k-card);border-radius:24px;padding:18px;text-align:left;display:grid;gap:6px;color:var(--k-ink);box-shadow:0 6px 0 #C4DCEC}
+.a-game .ic{font-size:2.6rem;line-height:1}
+.a-game b{font-size:1.35rem}
+.a-game span{font-size:1rem;line-height:1.35}
+.a-game .price{justify-self:start;background:var(--k-sun);border-radius:999px;padding:2px 12px;font-weight:800}
+.a-game .best{color:var(--k-mute);font-weight:700;font-size:.95rem}
+.a-game.poor .price{background:#E6EDF3;color:var(--k-mute)}
+.closet{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;background:var(--k-card);border-radius:24px;padding:16px;box-shadow:0 6px 0 #C4DCEC}
+.closet-pip svg{width:150px;height:150px;display:block}
+.a-items{flex:1 1 260px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;min-width:0}
+.a-item{border:0;background:var(--k-soft);border-radius:18px;padding:10px;display:grid;justify-items:center;gap:2px;color:var(--k-ink);font-weight:700}
+.a-item .ic{font-size:2.2rem;line-height:1.1}
+.a-item small{font-weight:800;font-size:.9rem}
+.a-item.worn{background:var(--k-good);color:#fff}
+.a-msg{font-weight:800;color:var(--k-coral);min-height:1.4em;margin:0}
+.a-play{display:grid;gap:12px}
+.a-play-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:1.3rem}
+.a-play-top span{font-weight:800;color:var(--k-violet);font-variant-numeric:tabular-nums}
+.a-play-top .k-btn{margin-left:auto}
+.a-field{position:relative;height:min(420px,62vh);border-radius:26px;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.a-field.sky{background:linear-gradient(180deg,#9FD8FF,#E3F4FF)}
+.a-field.grass{background:linear-gradient(180deg,#B9EB98,#7CC85A);display:grid;place-items:center}
+.a-field.felt{background:#5B47C9;display:grid;place-items:center;padding:12px;box-sizing:border-box}
+.balloon{position:absolute;top:100%;width:58px;height:72px;border:0;padding:0;border-radius:50% 50% 46% 46%;background:hsl(var(--hue) 85% 62%);animation:floatup linear forwards;transition:transform .15s,opacity .15s;box-shadow:inset -8px -10px 0 rgba(0,0,0,.12)}
+.balloon::after{content:"";position:absolute;left:50%;top:100%;width:2px;height:40px;background:rgba(34,50,77,.4)}
+.balloon.gold{background:var(--k-sun);color:#fff;font-size:1.6rem}
+.balloon.gold::before{content:"★";position:absolute;inset:0;display:grid;place-items:center;color:#fff}
+.balloon.popped{transform:scale(1.7);opacity:0}
+@keyframes floatup{to{top:-120px}}
+.holes{display:grid;grid-template-columns:repeat(3,clamp(80px,24vw,110px));gap:14px}
+.hole{border:0;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 60%,#3D2A1A 0 55%,#6B4A2E 56% 100%);position:relative;overflow:hidden;padding:0}
+.hole .bug{position:absolute;left:0;right:0;bottom:-70%;font-size:clamp(2.4rem,9vw,3.4rem);transition:bottom .15s}
+.hole.up .bug{bottom:28%}
+.hole.hit .bug{transform:scale(.6) rotate(30deg);opacity:.5}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;max-width:440px}
+.card{border:0;aspect-ratio:3/4;border-radius:14px;background:var(--k-sun);font-size:clamp(1.8rem,8vw,2.8rem);display:grid;place-items:center;padding:0;color:var(--k-ink);box-shadow:0 4px 0 #D9A21C}
+.card span{opacity:0}
+.card.open,.card.done{background:#fff;box-shadow:0 4px 0 #C4DCEC}
+.card.open span,.card.done span{opacity:1}
+.card.done{opacity:.55}
+.a-over{position:absolute;inset:0;background:rgba(34,50,77,.55);display:grid;place-items:center;padding:16px}
+.a-over .cele{max-width:320px}
+
 /* ---------- Teen world ---------- */
 #teen{font-family:var(--f-body)}
 .t-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -229,7 +295,7 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
         <span class="door-grade">2nd grade</span>
         <span class="door-name">Critter Quest</span>
         <span class="door-art" aria-hidden="true">🐸🦊🐢</span>
-        <span class="door-desc">Ten frames, frog hops on the number line, base-ten blocks and coins. Pip the owl helps. Earn stars and fill your critter garden.</span>
+        <span class="door-desc">8 activities: ten frames, base-ten blocks, frog hops, money, clocks, the hungry gator, skip counting and graphs. Earn coins to spend in Pip's Arcade.</span>
         <span class="door-stat" id="kidDoorStat"></span>
       </button>
       <button class="door teen-door" data-go="teen" id="doorTeen">
@@ -250,23 +316,13 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
     <div class="k-top">
       <button class="k-btn" data-go="home">← Home</button>
       <button class="k-btn" id="kSound" aria-label="Sound on">🔊</button>
-      <div class="k-stars" aria-label="Stars"><span class="star">★</span><b id="kStars">0</b></div>
+      <button class="k-btn k-arcade" data-go="arcade">🎪 Arcade</button>
+      <div class="k-wallet"><div class="k-stars" aria-label="Stars"><span class="star">★</span><b id="kStars">0</b></div><div class="k-stars" aria-label="Coins">🪙 <b class="goldN" id="kGold">0</b></div></div>
     </div>
     <nav class="k-acts" id="kActs" aria-label="Pick a game"></nav>
     <div class="k-stage">
       <div class="k-guide">
-        <svg id="pip" viewBox="0 0 120 120" aria-hidden="true">
-          <ellipse cx="60" cy="114" rx="32" ry="5" fill="#22324D" opacity=".15"/>
-          <g class="pip-body">
-            <path d="M60 14c28 0 46 22 46 52s-18 46-46 46-46-16-46-46 18-52 46-52z" fill="#7B5CF5"/>
-            <path d="M30 24l9 15M90 24l-9 15" stroke="#7B5CF5" stroke-width="9" stroke-linecap="round"/>
-            <ellipse cx="60" cy="82" rx="28" ry="24" fill="#B9A8FF"/>
-            <circle cx="44" cy="52" r="14" fill="#fff"/><circle cx="76" cy="52" r="14" fill="#fff"/>
-            <circle cx="46" cy="54" r="6.5" fill="#22324D"/><circle cx="74" cy="54" r="6.5" fill="#22324D"/>
-            <circle cx="48" cy="51" r="2" fill="#fff"/><circle cx="76" cy="51" r="2" fill="#fff"/>
-            <path d="M53 66l7 8 7-8z" fill="#FFC83D"/>
-          </g>
-        </svg>
+        <span id="pipHolder"></span>
         <div class="bubble" id="kSay">Hi! I'm Pip.</div>
       </div>
       <div class="k-level" id="kLevel"></div>
@@ -288,6 +344,28 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
       <h2 id="kCeleTitle">You found a Frog!</h2>
       <p>It moved into your Critter Garden.</p>
       <button class="k-tool go" id="kCeleOk">Yay!</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= KID: PIP'S ARCADE ================= -->
+<section id="arcade" class="screen" hidden>
+  <div class="wrap">
+    <div class="k-top">
+      <button class="k-btn" data-go="kid">← Back to math</button>
+      <div class="k-wallet"><div class="k-stars" aria-label="Coins">🪙 <b class="goldN">0</b></div></div>
+    </div>
+    <div id="aMenu" class="wrap">
+      <header class="a-head"><h2>Pip's Arcade</h2><p>Spend the coins you earn doing math. Every right answer earns coins!</p></header>
+      <p class="a-msg" id="aMsg" aria-live="polite"></p>
+      <div class="a-sec"><h3>Games</h3><div class="a-games" id="aGames"></div></div>
+      <div class="a-sec"><h3>Pip's Closet</h3>
+        <div class="closet"><div class="closet-pip" id="aPip"></div><div class="a-items" id="aItems"></div></div>
+      </div>
+    </div>
+    <div class="a-play" id="aPlay" hidden>
+      <div class="a-play-top"><b id="aGameName"></b><span id="aGameStat"></span><button class="k-btn" id="aQuit">Done</button></div>
+      <div class="a-field" id="aField"></div>
     </div>
   </div>
 </section>
@@ -374,11 +452,13 @@ function syncSound() {
 
 /* ---------- navigation ---------- */
 function go(screen) {
-  ['home', 'kid', 'teen'].forEach(s => { $('#' + s).hidden = s !== screen; });
+  ['home', 'kid', 'teen', 'arcade'].forEach(s => { $('#' + s).hidden = s !== screen; });
+  if (screen !== 'arcade' && curGame) closeGame();
   document.body.dataset.screen = screen;
   window.scrollTo(0, 0);
   stopTimer();
   if (screen === 'home') renderHome();
+  if (screen === 'arcade') { $('#aPlay').hidden = true; $('#aMenu').hidden = false; aMsg(''); renderArcade(); }
   if (screen === 'kid') { renderKidHud(); if (!K.cur || K.done) kidNext(); }
   if (screen === 'teen') { renderTeenHud(); if (!T.cur || T.done) teenNext(); }
 }
@@ -386,24 +466,25 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-go]'
 
 function renderHome() {
   const k = unlocked(K.stars);
-  $('#kidDoorStat').textContent = K.stars ? `★ ${K.stars} stars · ${k} critter${k === 1 ? '' : 's'} found` : 'New player';
+  $('#kidDoorStat').textContent = K.stars ? `★ ${K.stars} stars · 🪙 ${K.gold} coins · ${k} critter${k === 1 ? '' : 's'} found` : 'New player · 🪙 10 coins to start';
   $('#teenDoorStat').textContent = T.aura ? `${T.aura.toLocaleString()} aura · ${rankOf(T.aura).name}` : 'New player · rank: NPC';
 }
 
 /* =====================================================================
    CRITTER QUEST (2nd grade)
    ===================================================================== */
-const ACTS = { tens: 'Ten Frames', build: 'Build It', hop: 'Frog Hop', coins: 'Coin Shop' };
+const ACTS = { tens: 'Ten Frames', build: 'Build It', hop: 'Frog Hop', coins: 'Money Math', clock: 'Tick Tock', gator: 'Hungry Gator', skip: 'Skip Trail', graph: 'Graph It' };
 const CRITTERS = [['🐸','Frog'],['🦊','Fox'],['🐢','Turtle'],['🦄','Unicorn'],['🐙','Octopus'],['🦋','Butterfly'],['🐳','Whale'],['🦔','Hedgehog'],['🐼','Panda'],['🦖','Dino'],['🐝','Bee'],['🦜','Parrot'],['🐧','Penguin'],['🦁','Lion'],['🐞','Ladybug'],['🦥','Sloth'],['🐨','Koala'],['🦩','Flamingo']];
 const STARS_PER = 12;
 const unlocked = s => Math.min(CRITTERS.length, Math.floor(s / STARS_PER));
 const savedK = store.get('kid', {});
 const K = {
   stars: savedK.stars || 0,
-  levels: Object.assign({ tens: 1, build: 1, hop: 1, coins: 1 }, savedK.levels || {}),
+  levels: Object.assign({ tens: 1, build: 1, hop: 1, coins: 1, clock: 1, gator: 1, skip: 1, graph: 1 }, savedK.levels || {}),
+  gold: savedK.gold == null ? 10 : savedK.gold, owned: savedK.owned || [], wear: savedK.wear || {}, best: savedK.best || {},
   run: {}, miss: {}, act: 'mix', last: null, cur: null, tries: 0, done: true
 };
-const saveK = () => store.set('kid', { stars: K.stars, levels: K.levels });
+const saveK = () => store.set('kid', { stars: K.stars, levels: K.levels, gold: K.gold, owned: K.owned, wear: K.wear, best: K.best });
 
 const PRAISE = ['You got it!', 'Super thinking!', 'Hooray!', 'Wow, nice work!', 'That\'s right!', 'You\'re a math star!', 'Yes! Great job!'];
 const ENCOURAGE = ['You can do it!', 'Take your time.', 'Let\'s go!', 'Show me how you think!', 'I believe in you!'];
@@ -426,19 +507,19 @@ function numChoices(ans, extra = [], min = 0) {
   for (const d of shuffle([1, -1, 2, -2, 10, -10, 3, 5])) { const v = ans + d; if (out.length < 4 && v >= min && !out.includes(v)) out.push(v); }
   return out.sort((a, b) => a - b);
 }
-function kChoices(actions, opts, ans, fmtFn, hintText) {
+function kChoices(actions, opts, ans, fmtFn, hintText, onRight) {
   const wrap = document.createElement('div'); wrap.className = 'k-choices';
   opts.forEach(v => {
     const b = document.createElement('button'); b.className = 'k-choice'; b.textContent = fmtFn ? fmtFn(v) : v; b.dataset.v = v;
     b.addEventListener('click', () => {
       if (K.done || b.disabled) return;
-      if (v === ans) { b.classList.add('right'); kidResult(true); }
+      if (v === ans) { b.classList.add('right'); if (onRight) onRight(); kidResult(true); }
       else { b.classList.add('wrong'); b.disabled = true; kidResult(false, hintText); }
     });
     wrap.appendChild(b);
   });
   actions.appendChild(wrap);
-  return () => wrap.querySelectorAll('.k-choice').forEach(b => { if (Number(b.dataset.v) === ans) b.classList.add('right'); });
+  return () => wrap.querySelectorAll('.k-choice').forEach(b => { if (b.dataset.v === String(ans)) b.classList.add('right'); });
 }
 function tool(label, cls, fn) { const b = document.createElement('button'); b.className = 'k-tool ' + (cls || ''); b.innerHTML = label; b.addEventListener('click', () => { if (!K.done) fn(b); }); return b; }
 
@@ -648,7 +729,121 @@ function actCoins(l) {
     }
   };
 }
-const KID = { tens: actTens, build: actBuild, hop: actHop, coins: actCoins };
+
+/* --- Clock --- */
+const tstr = (h, m) => `${h}:${String(m).padStart(2, '0')}`;
+const h12 = x => ((x - 1) % 12 + 12) % 12 + 1;
+function clockSVG(h, m) {
+  const rad = d => d * Math.PI / 180, ha = rad(((h % 12) + m / 60) * 30), ma = rad(m * 6);
+  let t = '';
+  for (let i = 0; i < 60; i++) { const a = rad(i * 6), r1 = i % 5 ? 86 : 80; t += `<line x1="${100 + Math.sin(a) * r1}" y1="${100 - Math.cos(a) * r1}" x2="${100 + Math.sin(a) * 92}" y2="${100 - Math.cos(a) * 92}" stroke="#22324D" stroke-width="${i % 5 ? 1.5 : 3.5}"/>`; }
+  for (let n = 1; n <= 12; n++) { const a = rad(n * 30); t += `<text x="${100 + Math.sin(a) * 66}" y="${100 - Math.cos(a) * 66 + 8}" text-anchor="middle" font-size="22" font-weight="800" fill="#22324D" font-family="Baloo 2, sans-serif">${n}</text>`; }
+  return `<svg viewBox="0 0 200 200" width="240" height="240" role="img" aria-label="Clock"><circle cx="100" cy="100" r="96" fill="#fff" stroke="#7B5CF5" stroke-width="7"/>${t}
+    <line x1="100" y1="100" x2="${100 + Math.sin(ha) * 44}" y2="${100 - Math.cos(ha) * 44}" stroke="#FF6B5B" stroke-width="9" stroke-linecap="round"/>
+    <line x1="100" y1="100" x2="${100 + Math.sin(ma) * 74}" y2="${100 - Math.cos(ma) * 74}" stroke="#3FA7F5" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="100" cy="100" r="7" fill="#22324D"/></svg>`;
+}
+function actClock(l) {
+  const h = rand(1, 12), m = l === 1 ? 0 : l === 2 ? pick([0, 30]) : l === 3 ? pick([0, 15, 30, 45]) : 5 * rand(0, 11);
+  let ah = h, am = m, prompt = 'What time is it?', h2 = 'The short red hand shows the hour. The long blue hand shows minutes. Count by 5s!';
+  if (l === 5) {
+    const add = pick([15, 30, 60]), tot = h * 60 + m + add; ah = h12(Math.floor(tot / 60)); am = tot % 60;
+    prompt = `What time will it be in <b>${add === 60 ? '1 hour' : add + ' minutes'}</b>?`;
+    h2 = `First read the clock: it says ${tstr(h, m)}. Then add ${add === 60 ? '1 hour' : add + ' minutes'}.`;
+  }
+  const ans = tstr(ah, am);
+  const cands = [tstr(h12(ah + 1), am), tstr(h12(ah - 1), am), tstr(ah, (am + 30) % 60), tstr(ah, (am + 5) % 60), tstr(h12(am / 5 || 12), (ah % 12) * 5), tstr(ah, (am + 15) % 60)];
+  if (l === 5) cands.unshift(tstr(h, m));
+  const opts = [ans]; for (const c of (l === 5 ? cands : shuffle(cands))) if (opts.length < 4 && !opts.includes(c)) opts.push(c);
+  const toMin = s => { const [a, b] = s.split(':').map(Number); return (a % 12) * 60 + b; };
+  opts.sort((x, y) => toMin(x) - toMin(y));
+  let mark;
+  return {
+    prompt,
+    mount(area, act) { area.innerHTML = clockSVG(h, m); mark = kChoices(act, opts, ans, null, h2); },
+    reveal() { mark(); return `It's ${ans}.`; }
+  };
+}
+
+/* --- Hungry Gator (compare) --- */
+function actGator(l) {
+  let A, B, showA, showB;
+  if (l === 1) { A = rand(0, 20); B = rand(0, 20); }
+  else if (l === 2) { A = rand(10, 99); B = Math.random() < .5 ? Math.floor(A / 10) * 10 + rand(0, 9) : rand(10, 99); }
+  else if (l === 3) { A = rand(100, 999); B = Math.random() < .6 ? Math.min(999, Math.max(100, A + pick([-10, 10, -1, 1, -100, 100, 90, -90]))) : rand(100, 999); }
+  else if (l === 4) { A = rand(12, 98); B = Math.random() < .5 && A % 10 ? (A % 10) * 10 + Math.floor(A / 10) : A + pick([-1, 1, -10, 10]); }
+  else { const a1 = rand(5, 30), a2 = rand(2, 20); A = a1 + a2; B = A + pick([-2, -1, 0, 1, 2, 10]); showA = `${a1} + ${a2}`; }
+  if (l <= 3 && Math.random() < .15) B = A;
+  showA = showA || (l === 4 ? `${Math.floor(A / 10)} tens ${A % 10} ones` : String(A));
+  showB = String(B);
+  const ans = A < B ? '<' : A > B ? '>' : '=';
+  const fill = () => { const s = document.querySelector('#gslot b'); if (s) s.textContent = ans; };
+  let mark;
+  return {
+    prompt: 'Feed the hungry gator! Which sign goes in the middle?',
+    mount(area, act) {
+      area.innerHTML = `<div class="gator"><div class="gnum ${showA.length > 6 ? 'small' : ''}">${showA}</div><div class="gslot" id="gslot"><span>🐊</span><b>?</b></div><div class="gnum">${showB}</div></div>`;
+      mark = kChoices(act, ['<', '=', '>'], ans, null, l >= 4 ? 'Figure out each side first. Then the gator eats the bigger number!' : 'The gator\'s mouth opens toward the bigger number. Compare the biggest place first!', fill);
+    },
+    reveal() { mark(); fill(); return `${showA} ${ans} ${showB}.`; }
+  };
+}
+
+/* --- Skip Trail --- */
+function actSkip(l) {
+  let step, start, dir = 1;
+  if (l === 1) { step = 10; start = 10 * rand(0, 4); }
+  else if (l === 2) { step = 5; start = 5 * rand(0, 8); }
+  else if (l === 3) { step = 2; start = 2 * rand(0, 15); }
+  else if (l === 4) { if (Math.random() < .5) { step = 10; start = rand(1, 9) + 10 * rand(0, 3); } else { step = 100; start = 100 * rand(1, 3); } }
+  else { step = pick([5, 10, 100]); dir = -1; start = step === 100 ? 100 * rand(6, 9) + pick([0, 0, 50]) : step * rand(12, 20); }
+  const seq = Array.from({ length: 6 }, (_, i) => start + dir * step * i);
+  const miss = rand(2, 5), ans = seq[miss];
+  let area;
+  const draw = show => { area.innerHTML = `<div class="trail">${seq.map((v, i) => `<span class="stone ${i === miss && !show ? 'gap' : ''}">${i === miss && !show ? '?' : v}</span>`).join('')}</div>`; };
+  let mark;
+  return {
+    prompt: l <= 3 ? `Count by <b>${step}s</b>. What number is missing?` : 'Find the jump. What number is missing?',
+    mount(a, act) { area = a; draw(false); mark = kChoices(act, numChoices(ans, [ans + step, ans - step, ans + 1]), ans, null, `Look at two stones next to each other. How big is the jump?${dir < 0 ? ' The numbers are getting smaller!' : ''}`, () => draw(true)); },
+    reveal() { mark(); draw(true); return `It goes ${seq.join(', ')}.`; }
+  };
+}
+
+/* --- Graph It --- */
+function actGraph(l) {
+  const cats = shuffle([['🐶', 'dogs'], ['🐱', 'cats'], ['🐟', 'fish'], ['🐰', 'bunnies'], ['🐢', 'turtles'], ['🐹', 'hamsters']]).slice(0, 4);
+  const scale = l === 5 ? 2 : 1, maxV = l === 5 ? 20 : 10;
+  let vals;
+  do { vals = cats.map(() => scale * rand(1, maxV / scale)); } while (vals.filter(v => v === Math.max(...vals)).length > 1 || vals.filter(v => v === Math.min(...vals)).length > 1);
+  const W = 440, H = 300, L = 44, B = 240, T = 16, y = v => B - v / maxV * (B - T), bw = (W - L - 16) / 4;
+  const COLS = ['#FF6B5B', '#3FA7F5', '#FFC83D', '#8E6CF7'];
+  let g = '';
+  for (let v = 0; v <= maxV; v += scale) g += `<line x1="${L}" y1="${y(v)}" x2="${W - 8}" y2="${y(v)}" stroke="#C9D6E6" stroke-width="${v ? 1 : 3}"/><text x="${L - 8}" y="${y(v) + 6}" text-anchor="end" font-size="16" font-weight="700" fill="#22324D" font-family="Baloo 2, sans-serif">${v}</text>`;
+  cats.forEach((c, i) => { const x = L + 8 + i * bw + bw * .15; g += `<rect x="${x}" y="${y(vals[i])}" width="${bw * .7}" height="${B - y(vals[i])}" rx="6" fill="${COLS[i]}"/><text x="${x + bw * .35}" y="${B + 42}" text-anchor="middle" font-size="32">${c[0]}</text>`; });
+  const svg = `<div class="graph-box"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar graph of favorite pets">${g}</svg></div>`;
+  const i = rand(0, 3);
+  let j = rand(0, 3); while (j === i || vals[j] === vals[i]) j = rand(0, 3);
+  const [hi, lo] = vals[i] > vals[j] ? [i, j] : [j, i];
+  let prompt, ans, opts, h2, str = false;
+  const type = l === 5 ? pick([1, 3]) : l;
+  if (type === 1) { ans = vals[i]; prompt = `How many kids picked ${cats[i][0]} ${cats[i][1]}?`; h2 = 'Go to the top of the bar, then look across to the number.'; }
+  else if (type === 2) {
+    const most = Math.random() < .5, v = most ? Math.max(...vals) : Math.min(...vals);
+    ans = cats[vals.indexOf(v)][0]; opts = cats.map(c => c[0]); str = true;
+    prompt = `Which pet got the <b>${most ? 'most' : 'fewest'}</b> votes?`; h2 = `Find the ${most ? 'tallest' : 'shortest'} bar.`;
+  }
+  else if (type === 3) { ans = vals[hi] - vals[lo]; prompt = `How many more kids picked ${cats[hi][0]} than ${cats[lo][0]}?`; h2 = `Find both numbers. Then count up from ${vals[lo]} to ${vals[hi]}.`; }
+  else { ans = vals[i] + vals[j]; prompt = `How many kids picked ${cats[i][0]} or ${cats[j][0]} in all?`; h2 = 'Find both numbers, then add them.'; }
+  if (l === 5) h2 += ' Careful: each line counts by 2!';
+  let mark;
+  return {
+    prompt: (l === 5 ? 'Our class voted for favorite pets. ' : '') + prompt,
+    mount(area, act) { area.innerHTML = svg; mark = kChoices(act, str ? opts : numChoices(ans, [vals[i], vals[j]]), ans, null, h2); },
+    reveal() { mark(); return `The answer is ${ans}.`; }
+  };
+}
+
+const KID = { tens: actTens, build: actBuild, hop: actHop, coins: actCoins, clock: actClock, gator: actGator, skip: actSkip, graph: actGraph };
 
 function renderKidActs() {
   const opts = [['mix', 'Mix it up'], ...Object.entries(ACTS)];
@@ -660,6 +855,7 @@ $('#kActs').addEventListener('click', e => {
 });
 function renderKidHud() {
   $('#kStars').textContent = K.stars;
+  document.querySelectorAll('.goldN').forEach(e => { e.textContent = K.gold; });
   const u = unlocked(K.stars);
   $('#kGarden').innerHTML = CRITTERS.map((c, i) => i < u ? `<span title="${c[1]}">${c[0]}</span>` : `<span class="locked">?</span>`).join('');
   $('#kGardenNote').textContent = u >= CRITTERS.length ? 'You found every critter! Amazing!' : `${STARS_PER - (K.stars % STARS_PER)} more stars to find a new critter.`;
@@ -680,8 +876,8 @@ function kidNext() {
   say(pick(ENCOURAGE));
   renderKidHud();
 }
-function floatStar(n) {
-  const el = document.createElement('div'); el.className = 'float-star'; el.textContent = '★'.repeat(n);
+function floatStar(n, coins) {
+  const el = document.createElement('div'); el.className = 'float-star'; el.textContent = '★'.repeat(n) + ` +${coins}🪙`;
   const r = $('#kStars').getBoundingClientRect(); el.style.left = (r.left - 10) + 'px'; el.style.top = (r.top + 30) + 'px';
   document.body.appendChild(el); setTimeout(() => el.remove(), 1100);
 }
@@ -692,7 +888,8 @@ function kidResult(ok, h, bonus) {
     const before = unlocked(K.stars);
     let gain = K.tries === 0 ? 2 : 1;
     if (bonus) gain++;
-    K.stars += gain; floatStar(gain); sfx.good();
+    const coins = (K.tries === 0 ? 2 : 1) + (bonus ? 1 : 0);
+    K.stars += gain; K.gold += coins; floatStar(gain, coins); sfx.good();
     K.miss[type] = 0; K.run[type] = (K.run[type] || 0) + (K.tries === 0 ? 1 : 0);
     let msg = bonus ? bonus + '!' : pick(PRAISE);
     if (K.run[type] >= 3 && K.levels[type] < 5) { K.levels[type]++; K.run[type] = 0; msg = `Level up! ${ACTS[type]} level ${K.levels[type]}!`; setTimeout(sfx.level, 350); }
@@ -720,6 +917,159 @@ function kidResult(ok, h, bonus) {
 }
 $('#kNextBtn').addEventListener('click', kidNext);
 $('#kCeleOk').addEventListener('click', () => { $('#kCele').hidden = true; });
+
+/* =====================================================================
+   PIP'S ARCADE: spend coins earned from math
+   ===================================================================== */
+const ITEMS = [
+  { id: 'star', e: '⭐', name: 'Star', cost: 10, slot: 'side' },
+  { id: 'flower', e: '🌸', name: 'Flower', cost: 15, slot: 'side' },
+  { id: 'bow', e: '🎀', name: 'Bow', cost: 20, slot: 'side' },
+  { id: 'cap', e: '🧢', name: 'Ball Cap', cost: 25, slot: 'head' },
+  { id: 'shades', e: '🕶️', name: 'Sunglasses', cost: 30, slot: 'face' },
+  { id: 'tophat', e: '🎩', name: 'Top Hat', cost: 40, slot: 'head' },
+  { id: 'grad', e: '🎓', name: 'Smart Cap', cost: 50, slot: 'head' },
+  { id: 'crown', e: '👑', name: 'Crown', cost: 80, slot: 'head' }
+];
+const SLOT = { head: { x: 60, y: 14, s: 42 }, face: { x: 60, y: 55, s: 50 }, side: { x: 94, y: 30, s: 26 } };
+function pipSVG(id) {
+  const wear = Object.values(K.wear).map(itemId => { const it = ITEMS.find(x => x.id === itemId); if (!it) return ''; const p = SLOT[it.slot]; return `<text x="${p.x}" y="${p.y}" font-size="${p.s}" text-anchor="middle" dominant-baseline="central">${it.e}</text>`; }).join('');
+  return `<svg ${id ? `id="${id}"` : ''} viewBox="0 -8 120 128" aria-hidden="true">
+    <ellipse cx="60" cy="114" rx="32" ry="5" fill="#22324D" opacity=".15"/>
+    <g class="pip-body">
+      <path d="M60 14c28 0 46 22 46 52s-18 46-46 46-46-16-46-46 18-52 46-52z" fill="#7B5CF5"/>
+      <path d="M30 24l9 15M90 24l-9 15" stroke="#7B5CF5" stroke-width="9" stroke-linecap="round"/>
+      <ellipse cx="60" cy="82" rx="28" ry="24" fill="#B9A8FF"/>
+      <circle cx="44" cy="52" r="14" fill="#fff"/><circle cx="76" cy="52" r="14" fill="#fff"/>
+      <circle cx="46" cy="54" r="6.5" fill="#22324D"/><circle cx="74" cy="54" r="6.5" fill="#22324D"/>
+      <circle cx="48" cy="51" r="2" fill="#fff"/><circle cx="76" cy="51" r="2" fill="#fff"/>
+      <path d="M53 66l7 8 7-8z" fill="#FFC83D"/>
+      ${wear}
+    </g>
+  </svg>`;
+}
+function renderPip() { $('#pipHolder').innerHTML = pipSVG('pip'); const a = $('#aPip'); if (a) a.innerHTML = pipSVG(); }
+
+const GAMES = {
+  balloon: { name: 'Balloon Pop', cost: 10, e: '🎈', desc: 'Pop balloons for 30 seconds. Gold ones are worth 5!', best: 'high' },
+  bugs: { name: 'Bug Bonk', cost: 10, e: '🐞', desc: 'Bonk the bugs before they hide. Bees are worth 3!', best: 'high' },
+  memory: { name: 'Critter Match', cost: 8, e: '🃏', desc: 'Flip the cards and find all 6 critter pairs.', best: 'low' }
+};
+let gameStop = null, curGame = null;
+const aMsg = t => { $('#aMsg').textContent = t || ''; };
+function renderArcade() {
+  document.querySelectorAll('.goldN').forEach(e => { e.textContent = K.gold; });
+  $('#aGames').innerHTML = Object.entries(GAMES).map(([k, g]) => {
+    const b = K.best[k];
+    return `<button class="a-game ${K.gold < g.cost ? 'poor' : ''}" data-game="${k}"><span class="ic">${g.e}</span><b>${g.name}</b><span>${g.desc}</span><span class="price">🪙 ${g.cost} to play</span><span class="best">${b == null ? 'No best score yet' : g.best === 'high' ? `Best: ${b} points` : `Best: ${b} moves`}</span></button>`;
+  }).join('');
+  $('#aItems').innerHTML = ITEMS.map(it => {
+    const own = K.owned.includes(it.id), worn = K.wear[it.slot] === it.id;
+    return `<button class="a-item ${worn ? 'worn' : ''}" data-item="${it.id}"><span class="ic">${it.e}</span>${it.name}<small>${worn ? 'Wearing ✓' : own ? 'Tap to wear' : '🪙 ' + it.cost}</small></button>`;
+  }).join('');
+  renderPip();
+}
+$('#aItems').addEventListener('click', e => {
+  const b = e.target.closest('[data-item]'); if (!b) return;
+  const it = ITEMS.find(x => x.id === b.dataset.item);
+  if (!K.owned.includes(it.id)) {
+    if (K.gold < it.cost) { aMsg(`You need ${it.cost - K.gold} more coins for the ${it.name}. Do some math to earn more!`); sfx.bad(); return; }
+    K.gold -= it.cost; K.owned.push(it.id); K.wear[it.slot] = it.id; sfx.level(); aMsg(`You bought the ${it.name}! Pip loves it.`);
+  } else if (K.wear[it.slot] === it.id) { delete K.wear[it.slot]; sfx.pop(); aMsg(''); }
+  else { K.wear[it.slot] = it.id; sfx.pop(); aMsg(''); }
+  saveK(); renderArcade();
+});
+$('#aGames').addEventListener('click', e => { const b = e.target.closest('[data-game]'); if (b) startGame(b.dataset.game); });
+function startGame(k) {
+  const g = GAMES[k];
+  if (K.gold < g.cost) { aMsg(`${g.name} costs ${g.cost} coins. You need ${g.cost - K.gold} more. Do some math to earn more!`); sfx.bad(); return; }
+  K.gold -= g.cost; saveK(); aMsg('');
+  document.querySelectorAll('.goldN').forEach(e => { e.textContent = K.gold; });
+  curGame = k;
+  $('#aMenu').hidden = true; $('#aPlay').hidden = false;
+  $('#aGameName').textContent = g.e + ' ' + g.name;
+  const field = $('#aField'); field.innerHTML = '';
+  const stat = t => { $('#aGameStat').textContent = t; };
+  gameStop = PLAY[k](field, stat, score => endGame(k, score));
+  window.scrollTo(0, 0);
+}
+function stopGame() { if (gameStop) { gameStop(); gameStop = null; } }
+function endGame(k, score) {
+  stopGame(); sfx.level();
+  const g = GAMES[k], prev = K.best[k];
+  const better = prev == null || (g.best === 'high' ? score > prev : score < prev);
+  if (better) K.best[k] = score;
+  saveK();
+  const over = document.createElement('div'); over.className = 'a-over';
+  over.innerHTML = `<div class="cele"><div class="big">${better ? '🏆' : g.e}</div><h2>${g.best === 'high' ? `${score} points!` : `All pairs in ${score} moves!`}</h2><p>${better ? 'New best score!' : `Your best is ${prev}.`}</p>
+    <button class="k-tool go" data-again>Play again (🪙 ${g.cost})</button><button class="k-tool alt" data-back>Back to arcade</button></div>`;
+  over.querySelector('[data-again]').addEventListener('click', () => { if (K.gold < g.cost) { closeGame(); aMsg(`You need ${g.cost - K.gold} more coins to play again. Time for some math!`); } else startGame(k); });
+  over.querySelector('[data-back]').addEventListener('click', closeGame);
+  $('#aField').appendChild(over);
+}
+function closeGame() { stopGame(); curGame = null; $('#aPlay').hidden = true; $('#aMenu').hidden = false; renderArcade(); }
+$('#aQuit').addEventListener('click', closeGame);
+
+const PLAY = {
+  balloon(field, stat, end) {
+    field.className = 'a-field sky';
+    let score = 0, left = 30;
+    const show = () => stat(`⭐ ${score}  ·  ⏱ ${left}s`);
+    const spawn = setInterval(() => {
+      const b = document.createElement('button'), gold = Math.random() < .12;
+      b.className = 'balloon' + (gold ? ' gold' : ''); b.setAttribute('aria-label', gold ? 'gold balloon' : 'balloon');
+      b.style.left = rand(2, 84) + '%'; b.style.animationDuration = (rand(35, 60) / 10) + 's'; b.style.setProperty('--hue', rand(0, 360));
+      b.addEventListener('pointerdown', () => { if (b.classList.contains('popped')) return; b.classList.add('popped'); score += gold ? 5 : 1; sfx.pop(); show(); setTimeout(() => b.remove(), 160); });
+      b.addEventListener('animationend', () => b.remove());
+      field.appendChild(b);
+    }, 520);
+    const tick = setInterval(() => { left--; show(); if (left <= 0) end(score); }, 1000);
+    show();
+    return () => { clearInterval(spawn); clearInterval(tick); field.querySelectorAll('.balloon').forEach(b => b.remove()); };
+  },
+  bugs(field, stat, end) {
+    field.className = 'a-field grass';
+    field.innerHTML = `<div class="holes">${Array.from({ length: 9 }, () => '<button class="hole" aria-label="hole"><span class="bug"></span></button>').join('')}</div>`;
+    const holes = [...field.querySelectorAll('.hole')];
+    let score = 0, left = 30, last = -1;
+    const show = () => stat(`⭐ ${score}  ·  ⏱ ${left}s`);
+    holes.forEach(h => h.addEventListener('pointerdown', () => {
+      if (!h.classList.contains('up') || h.classList.contains('hit')) return;
+      h.classList.add('hit'); score += h.dataset.pts === '3' ? 3 : 1; sfx.pop(); show();
+      setTimeout(() => h.classList.remove('up', 'hit'), 180);
+    }));
+    const loop = setInterval(() => {
+      holes.forEach(h => h.classList.remove('up', 'hit'));
+      let i; do i = rand(0, 8); while (i === last); last = i;
+      const bee = Math.random() < .18; holes[i].dataset.pts = bee ? '3' : '1';
+      holes[i].querySelector('.bug').textContent = bee ? '🐝' : pick(['🐞', '🐛', '🪲']);
+      holes[i].classList.add('up');
+    }, 820);
+    const tick = setInterval(() => { left--; show(); if (left <= 0) end(score); }, 1000);
+    show();
+    return () => { clearInterval(loop); clearInterval(tick); };
+  },
+  memory(field, stat, end) {
+    field.className = 'a-field felt';
+    const faces = shuffle(CRITTERS).slice(0, 6).map(c => c[0]), deck = shuffle([...faces, ...faces]);
+    field.innerHTML = `<div class="cards">${deck.map((f, i) => `<button class="card" data-i="${i}" aria-label="card"><span>${f}</span></button>`).join('')}</div>`;
+    let open = [], moves = 0, found = 0, lock = false, timer = null;
+    const show = () => stat(`Moves ${moves}  ·  Pairs ${found}/6`);
+    field.querySelector('.cards').addEventListener('click', e => {
+      const c = e.target.closest('.card'); if (!c || lock || c.classList.contains('open') || c.classList.contains('done')) return;
+      c.classList.add('open'); sfx.pop(); open.push(c);
+      if (open.length < 2) return;
+      moves++;
+      const [a, b] = open;
+      if (deck[a.dataset.i] === deck[b.dataset.i]) {
+        a.classList.replace('open', 'done'); b.classList.replace('open', 'done'); open = []; found++; sfx.good(); show();
+        if (found === 6) timer = setTimeout(() => end(moves), 500);
+      } else { lock = true; show(); timer = setTimeout(() => { a.classList.remove('open'); b.classList.remove('open'); open = []; lock = false; }, 850); }
+    });
+    show();
+    return () => clearTimeout(timer);
+  }
+};
 
 /* =====================================================================
    NO CAP MATH (6th grade)
@@ -1042,7 +1392,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- boot ---------- */
-syncSound(); renderKidActs(); renderHome();
+syncSound(); renderKidActs(); renderPip(); renderHome();
 })();
 </script>
 </body>

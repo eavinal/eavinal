@@ -6,10 +6,20 @@ A math game for two sisters, in one file. Open `index.html` in any browser. It w
 DreamBox-style activities with Pip the owl. Each one has 5 levels that adjust as she plays:
 - **Ten Frames**: count dots, make 10, make 20, doubles and near-doubles
 - **Build It**: base-ten blocks (ones, tens, hundreds). Ten ones trade into a ten automatically
-- **Frog Hop**: add and subtract on a number line by hopping +1/+10. Bonus star for the fewest hops
-- **Coin Shop**: count coins, then pay exact amounts (bonus for the fewest coins)
+- **Frog Hop**: add and subtract on a number line by hopping +1/+10. Bonus for the fewest hops
+- **Money Math**: count coins, then pay exact amounts (bonus for the fewest coins)
+- **Tick Tock**: tell time to the hour, half hour, quarter hour and 5 minutes, then "what time will it be in 30 minutes?"
+- **Hungry Gator**: compare numbers with <, = and >, up to 3 digits, place-value words and sums
+- **Skip Trail**: find the missing number counting by 2s, 5s, 10s and 100s, forward and backward
+- **Graph It**: read a bar graph: how many, most/fewest, how many more, in all, and graphs that count by 2
 
 Stars unlock critters in the Critter Garden (one every 12 stars).
+
+### Coins and Pip's Arcade
+Every right answer also earns coins (2 on the first try, 1 on the second, +1 for a bonus). New players start with 10.
+Coins are spent in **Pip's Arcade**:
+- **Balloon Pop** (10 coins), **Bug Bonk** (10 coins) and **Critter Match** (8 coins), with best scores saved
+- **Pip's Closet**: buy hats, sunglasses, bows and a crown (10 to 80 coins) and dress up Pip
 
 ## No Cap Math (6th grade)
 Gen Alpha-flavored quiz covering 6th grade standards: fractions (including dividing fractions), decimals, ratios and percents, negative numbers, one- and two-step equations, exponents and order of operations, mean/median/range, and area/volume.
