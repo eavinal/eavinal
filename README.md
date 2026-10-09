@@ -15,6 +15,11 @@ DreamBox-style activities with Pip the owl. Each one has 5 levels that adjust as
 
 Stars unlock critters in the Critter Garden (one every 12 stars).
 
+### Gen Alpha slang (on by default)
+The owl cheers in kid-friendly Gen Alpha slang ("You ate that! 😋", "Lock in! 🔒", "Not quite, bestie. Try again!").
+Critters get slang names (Rizzler Frog, Sigma Fox, Slay Unicorn, GOAT Dino...) and say a catchphrase when tapped in the garden.
+Math instructions and hints stay in plain words. The **🗣️ Slang** button switches back to regular talk.
+
 ### Coins and Pip's Arcade
 Every right answer also earns coins (2 on the first try, 1 on the second, +1 for a bonus). New players start with 10.
 Coins are spent in **Pip's Arcade**:

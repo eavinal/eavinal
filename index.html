@@ -146,6 +146,8 @@ button:focus-visible{outline:3px solid #1E6BFF;outline-offset:3px}
 .k-garden h3{margin:0;font-size:1.2rem}
 .garden{display:flex;flex-wrap:wrap;gap:8px;font-size:2rem}
 .garden span{width:52px;height:52px;display:grid;place-items:center;background:#fff;border-radius:16px}
+.garden .critter{border:0;padding:0;font-size:inherit;width:52px;height:52px;display:grid;place-items:center;background:#fff;border-radius:16px}
+.garden .critter.talk{animation:pipjump .6s ease}
 .garden span.locked{background:#E6EDF3;color:#A4B3C2;font-size:1.3rem;font-weight:800}
 .k-garden p{margin:0;color:var(--k-mute);font-weight:700}
 .overlay{position:fixed;inset:0;background:rgba(34,50,77,.55);display:grid;place-items:center;padding:16px;z-index:10}
@@ -327,6 +329,7 @@ body:not([data-screen="kid"]):not([data-screen="arcade"]) #worldDeco{display:non
       <button class="k-btn" data-go="home">← Home</button>
       <button class="k-btn" id="kSound" aria-label="Sound on">🔊</button>
       <button class="k-btn k-arcade" data-go="arcade">🎪 Arcade</button>
+      <button class="k-btn" id="kSlang" aria-pressed="true" title="Turn Gen Alpha slang on or off">🗣️ Slang: on</button>
       <div class="k-wallet"><div class="k-stars" aria-label="Stars"><span class="star">★</span><b id="kStars">0</b></div><div class="k-stars" aria-label="Coins">🪙 <b class="goldN" id="kGold">0</b></div></div>
     </div>
     <nav class="k-acts" id="kActs" aria-label="Pick a game"></nav>
@@ -353,7 +356,7 @@ body:not([data-screen="kid"]):not([data-screen="arcade"]) #worldDeco{display:non
     <div class="cele">
       <div class="big" id="kCeleEmoji">🐸</div>
       <h2 id="kCeleTitle">You found a Frog!</h2>
-      <p>It moved into your Critter Garden.</p>
+      <p id="kCeleSub">It moved into your Critter Garden.</p>
       <button class="k-tool go" id="kCeleOk">Yay!</button>
     </div>
   </div>
@@ -473,7 +476,7 @@ function go(screen) {
   stopTimer();
   if (screen === 'home') renderHome();
   if (screen === 'arcade') { $('#aPlay').hidden = true; $('#aMenu').hidden = false; aMsg(''); renderArcade(); }
-  if (screen === 'kid') { renderKidHud(); if (!K.cur || K.done) kidNext(); say(K.name ? `Hi ${K.name}! It's me, ${pipName()}. Let's do math!` : `Hi! I'm ${pipName()}. Let's do math!`); }
+  if (screen === 'kid') { renderKidHud(); if (!K.cur || K.done) kidNext(); say(talk().greet(K.name, pipName())); }
   if (screen === 'teen') { renderTeenHud(); if (!T.cur || T.done) teenNext(); }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
@@ -488,7 +491,6 @@ function renderHome() {
    CRITTER QUEST (2nd grade)
    ===================================================================== */
 const ACTS = { tens: 'Ten Frames', build: 'Build It', hop: 'Frog Hop', coins: 'Money Math', clock: 'Tick Tock', gator: 'Hungry Gator', skip: 'Skip Trail', graph: 'Graph It' };
-const CRITTERS = [['🐸','Frog'],['🦊','Fox'],['🐢','Turtle'],['🦄','Unicorn'],['🐙','Octopus'],['🦋','Butterfly'],['🐳','Whale'],['🦔','Hedgehog'],['🐼','Panda'],['🦖','Dino'],['🐝','Bee'],['🦜','Parrot'],['🐧','Penguin'],['🦁','Lion'],['🐞','Ladybug'],['🦥','Sloth'],['🐨','Koala'],['🦩','Flamingo']];
 const STARS_PER = 12;
 const unlocked = s => Math.min(CRITTERS.length, Math.floor(s / STARS_PER));
 const savedK = store.get('kid', {});
@@ -496,13 +498,62 @@ const K = {
   stars: savedK.stars || 0,
   levels: Object.assign({ tens: 1, build: 1, hop: 1, coins: 1, clock: 1, gator: 1, skip: 1, graph: 1 }, savedK.levels || {}),
   gold: savedK.gold == null ? 10 : savedK.gold, owned: savedK.owned || [], wear: savedK.wear || {}, best: savedK.best || {},
-  color: savedK.color || 'c-purple', world: savedK.world || 'w-meadow', decor: savedK.decor || [], name: savedK.name || '', pipName: savedK.pipName || '',
+  color: savedK.color || 'c-purple', world: savedK.world || 'w-meadow', decor: savedK.decor || [], name: savedK.name || '', pipName: savedK.pipName || '', slang: savedK.slang == null ? true : savedK.slang,
   run: {}, miss: {}, act: 'mix', last: null, cur: null, tries: 0, done: true
 };
-const saveK = () => store.set('kid', { stars: K.stars, levels: K.levels, gold: K.gold, owned: K.owned, wear: K.wear, best: K.best, color: K.color, world: K.world, decor: K.decor, name: K.name, pipName: K.pipName });
+const saveK = () => store.set('kid', { stars: K.stars, levels: K.levels, gold: K.gold, owned: K.owned, wear: K.wear, best: K.best, color: K.color, world: K.world, decor: K.decor, name: K.name, pipName: K.pipName, slang: K.slang });
 
-const PRAISE = ['You got it!', 'Super thinking!', 'Hooray!', 'Wow, nice work!', 'That\'s right!', 'You\'re a math star!', 'Yes! Great job!'];
-const ENCOURAGE = ['You can do it!', 'Take your time.', 'Let\'s go!', 'Show me how you think!', 'I believe in you!'];
+const CRITTERS = [
+  ['🐸', 'Frog', 'Rizzler Frog', 'Ribbit... I mean, no cap. You\'re a math legend.'],
+  ['🦊', 'Fox', 'Sigma Fox', 'Sigma move: doing your math first.'],
+  ['🐢', 'Turtle', 'Chill Turtle', 'Slow and steady still gets the W.'],
+  ['🦄', 'Unicorn', 'Slay Unicorn', 'Slay! Your math is giving sparkle.'],
+  ['🐙', 'Octopus', 'Bussin\' Octopus', 'Eight arms, and all of them say you ate.'],
+  ['🦋', 'Butterfly', 'Aura Butterfly', 'Your aura is so pretty right now. +100.'],
+  ['🐳', 'Whale', 'No Cap Whale', 'This garden is HUGE. No cap.'],
+  ['🦔', 'Hedgehog', 'Main Character Hedgehog', 'Main character energy only.'],
+  ['🐼', 'Panda', 'Lowkey Panda', 'Lowkey you\'re really good at math. Highkey too.'],
+  ['🦖', 'Dino', 'GOAT Dino', 'RAWR means GOAT in dinosaur.'],
+  ['🐝', 'Bee', 'Bestie Bee', 'Bee-stie! You\'re my favorite.'],
+  ['🦜', 'Parrot', 'Yapper Parrot', 'Yap yap yap! Do more math! Yap!'],
+  ['🐧', 'Penguin', 'Drip Penguin', 'Check out my drip. Tuxedo vibes.'],
+  ['🦁', 'Lion', 'Locked-In Lion', 'I\'m locked in. Are you locked in?'],
+  ['🐞', 'Ladybug', 'Vibey Ladybug', 'Good vibes only in this garden.'],
+  ['🦥', 'Sloth', 'Sleepy Sloth', 'Zzz... wake me up when you level up.'],
+  ['🐨', 'Koala', 'Cozy Koala', 'This garden is so cozy. It\'s giving home.'],
+  ['🦩', 'Flamingo', 'Iconic Flamingo', 'Standing on one leg? Iconic. Like you.']
+];
+const TALK = {
+  normal: {
+    praise: ['You got it!', 'Super thinking!', 'Hooray!', 'Wow, nice work!', 'That\'s right!', 'You\'re a math star!', 'Yes! Great job!'],
+    encourage: ['You can do it!', 'Take your time.', 'Let\'s go!', 'Show me how you think!', 'I believe in you!'],
+    retry: ['Almost! Try again.'],
+    reveal: r => `${r} Let's try another one!`,
+    levelDown: r => `${r} Let's practice a little more here.`,
+    levelUp: (a, n) => `Level up! ${a} level ${n}!`,
+    hops: 'Smart hops! +1 bonus star!', coins: 'Fewest coins! +1 bonus star!',
+    greet: (k, p) => k ? `Hi ${k}! It's me, ${p}. Let's do math!` : `Hi! I'm ${p}. Let's do math!`,
+    found: c => `You found a ${c[1]}!`, foundSub: 'It moved into your Critter Garden.',
+    gardenLeft: n => `${n} more stars to find a new critter. Tap a critter to say hi!`, gardenDone: 'You found every critter! Amazing!',
+    critterSays: c => `The ${c[1]} says hi! 👋`,
+    best: 'New best score!', buy: (n, p) => `You bought ${n}! ${p} loves it.`
+  },
+  slang: {
+    praise: ['W answer!', 'No cap, that\'s right!', 'You ate that! 😋', 'Slay! 💅', 'That\'s bussin\'!', 'Big brain energy! 🧠', 'It\'s giving genius!', 'You cooked! 🍳', 'Aura +100! ✨', 'Main character moment!', 'Lowkey a math legend.', 'Built different! 💪'],
+    encourage: ['Lock in! 🔒', 'Let\'s cook! 🍳', 'You got this, no cap.', 'Time to farm some aura! ✨', 'Main character time!', 'Big brain mode: ON 🧠'],
+    retry: ['Not quite, bestie. Try again!', 'Oop! Run it back! 🔁', 'Almost! Lock in and try again.', 'So close! You got this, no cap.'],
+    reveal: r => `It's okay, bestie! ${r} We bounce back! 💪`,
+    levelDown: r => `${r} Let's practice this a little more. No stress, bestie.`,
+    levelUp: (a, n) => `LEVEL UP! You're built different! ${a} level ${n}! 🚀`,
+    hops: 'Smart hops! Big brain energy! +1 bonus star', coins: 'Fewest coins! Sigma shopper! +1 bonus star',
+    greet: (k, p) => k ? `Hey ${k}! It's ${p}. Let's lock in! 🔒` : `Hey bestie! I'm ${p}. Let's lock in! 🔒`,
+    found: c => `You found ${c[2]}!`, foundSub: 'It moved into your Critter Garden. Slay! 💅',
+    gardenLeft: n => `${n} more stars to unlock a new critter. Let's cook! Tap a critter to hear it talk.`, gardenDone: 'You collected every critter. Certified GOAT! 🐐',
+    critterSays: c => `${c[2]}: "${c[3]}"`,
+    best: 'New best score! Aura +1000 ✨', buy: (n, p) => `You bought ${n}! ${p} says it's giving drip. 💅`
+  }
+};
+const talk = () => TALK[K.slang ? 'slang' : 'normal'];
 
 function say(t, mood) {
   $('#kSay').textContent = t;
@@ -674,7 +725,7 @@ function actHop(l) {
       });
       row.appendChild(tool('↩ Undo', 'alt', () => { if (!jumps.length) return; pos -= jumps.pop(); drawArcs(); placeFrog(false); }));
       row.appendChild(tool('Check ✓', 'go', () => {
-        if (pos === ans) kidResult(true, null, jumps.length <= minJumps && d >= 10 ? 'Smart hops! +1 bonus star' : null);
+        if (pos === ans) kidResult(true, null, jumps.length <= minJumps && d >= 10 ? 'hops' : null);
         else kidResult(false, jumps.length === 0 ? 'Tap the hop buttons to move the frog.' : pos < ans ? `The frog is on ${pos}. Not there yet. Keep hopping!` : `The frog is on ${pos}. Too far! Hop back.`);
       }));
       act.appendChild(row);
@@ -733,7 +784,7 @@ function actCoins(l) {
       });
       act.appendChild(tool('Pay ✓', 'go', () => {
         const t = total();
-        if (t === target) kidResult(true, null, l === 5 && tray.length <= fewest ? 'Fewest coins! +1 bonus star' : null);
+        if (t === target) kidResult(true, null, l === 5 && tray.length <= fewest ? 'coins' : null);
         else kidResult(false, t === 0 ? 'Tap a coin to put it in your tray.' : `You have ${t}¢. ${t < target ? `You need ${target}¢. Add more!` : `That's more than ${target}¢. Take some away.`}`);
       }));
     },
@@ -872,10 +923,11 @@ function renderKidHud() {
   $('#kStars').textContent = K.stars;
   document.querySelectorAll('.goldN').forEach(e => { e.textContent = K.gold; });
   const u = unlocked(K.stars);
-  $('#kGarden').innerHTML = CRITTERS.map((c, i) => i < u ? `<span title="${c[1]}">${c[0]}</span>` : `<span class="locked">?</span>`).join('');
+  $('#kGarden').innerHTML = CRITTERS.map((c, i) => i < u ? `<button class="critter" data-c="${i}" title="${K.slang ? c[2] : c[1]}" aria-label="${K.slang ? c[2] : c[1]}">${c[0]}</button>` : `<span class="locked">?</span>`).join('');
   const dec = K.decor.map(id => DECOR.find(d => d.id === id)).filter(Boolean);
   $('#kDecor').hidden = !dec.length; $('#kDecor').innerHTML = dec.map(d => `<span title="${d.name}">${d.e}</span>`).join('');
-  $('#kGardenNote').textContent = u >= CRITTERS.length ? 'You found every critter! Amazing!' : `${STARS_PER - (K.stars % STARS_PER)} more stars to find a new critter.`;
+  $('#kGardenNote').textContent = u >= CRITTERS.length ? talk().gardenDone : talk().gardenLeft(STARS_PER - (K.stars % STARS_PER));
+  const sb = $('#kSlang'); sb.textContent = K.slang ? '🗣️ Slang: on' : '🗣️ Slang: off'; sb.setAttribute('aria-pressed', K.slang);
   if (K.cur) {
     const lv = K.levels[K.cur.type];
     $('#kLevel').innerHTML = `${ACTS[K.cur.type]} · Level ${lv} <span class="pips">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= lv ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -890,7 +942,7 @@ function kidNext() {
   $('#kArea').innerHTML = ''; $('#kActions').innerHTML = ''; hint('');
   $('#kNextBtn').hidden = true;
   p.mount($('#kArea'), $('#kActions'));
-  say(pick(ENCOURAGE));
+  say(pick(talk().encourage));
   renderKidHud();
 }
 function floatStar(n, coins) {
@@ -908,12 +960,12 @@ function kidResult(ok, h, bonus) {
     const coins = (K.tries === 0 ? 2 : 1) + (bonus ? 1 : 0);
     K.stars += gain; K.gold += coins; floatStar(gain, coins); sfx.good();
     K.miss[type] = 0; K.run[type] = (K.run[type] || 0) + (K.tries === 0 ? 1 : 0);
-    let msg = bonus ? bonus + '!' : pick(PRAISE);
-    if (K.run[type] >= 3 && K.levels[type] < 5) { K.levels[type]++; K.run[type] = 0; msg = `Level up! ${ACTS[type]} level ${K.levels[type]}!`; setTimeout(sfx.level, 350); }
+    let msg = bonus ? talk()[bonus] : pick(talk().praise);
+    if (K.run[type] >= 3 && K.levels[type] < 5) { K.levels[type]++; K.run[type] = 0; msg = talk().levelUp(ACTS[type], K.levels[type]); setTimeout(sfx.level, 350); }
     say(msg, 'happy'); hint('');
     if (unlocked(K.stars) > before) {
       const c = CRITTERS[unlocked(K.stars) - 1];
-      $('#kCeleEmoji').textContent = c[0]; $('#kCeleTitle').textContent = `You found a ${c[1]}!`;
+      $('#kCeleEmoji').textContent = c[0]; $('#kCeleTitle').textContent = talk().found(c); $('#kCeleSub').textContent = talk().foundSub;
       setTimeout(() => { $('#kCele').hidden = false; $('#kCeleOk').focus(); sfx.level(); }, 700);
     }
     $('#kNextBtn').hidden = false;
@@ -923,16 +975,28 @@ function kidResult(ok, h, bonus) {
       K.done = true;
       K.run[type] = 0; K.miss[type] = (K.miss[type] || 0) + 1;
       const r = K.cur.reveal();
-      let msg = `${r} Let's try another one!`;
-      if (K.miss[type] >= 2 && K.levels[type] > 1) { K.levels[type]--; K.miss[type] = 0; msg = `${r} Let's practice a little more here.`; }
+      let msg = talk().reveal(r);
+      if (K.miss[type] >= 2 && K.levels[type] > 1) { K.levels[type]--; K.miss[type] = 0; msg = talk().levelDown(r); }
       say(msg, 'sad'); hint('');
       $('#kNextBtn').hidden = false;
-    } else { say('Almost! Try again.', 'sad'); hint(h); }
+    } else { say(pick(talk().retry), 'sad'); hint(h); }
   }
   saveK(); renderKidHud();
   if (K.done) $('#kNextBtn').focus({ preventScroll: true });
 }
 $('#kNextBtn').addEventListener('click', kidNext);
+$('#kSlang').addEventListener('click', () => {
+  K.slang = !K.slang; saveK(); sfx.pop(); renderKidHud();
+  say(K.slang ? 'Slang mode ON. Let\'s lock in, bestie! 🔒' : 'Okay! I\'ll talk the regular way now.', 'happy');
+});
+let critterTimer = null;
+$('#kGarden').addEventListener('click', e => {
+  const b = e.target.closest('.critter'); if (!b) return;
+  const c = CRITTERS[Number(b.dataset.c)];
+  b.classList.remove('talk'); void b.offsetWidth; b.classList.add('talk'); sfx.pop();
+  $('#kGardenNote').textContent = talk().critterSays(c);
+  clearTimeout(critterTimer); critterTimer = setTimeout(renderKidHud, 4000);
+});
 $('#kCeleOk').addEventListener('click', () => { $('#kCele').hidden = true; });
 
 /* =====================================================================
@@ -1057,7 +1121,7 @@ $('#aShop').addEventListener('click', e => {
   const own = ownsIt(it);
   if (!own) {
     if (K.gold < it.cost) { aMsg(`You need ${it.cost - K.gold} more coins for ${it.name}. Do some math to earn more!`); sfx.bad(); return; }
-    K.gold -= it.cost; K.owned.push(it.id); sfx.level(); aMsg(`You bought ${it.name}! ${pipName()} loves it.`);
+    K.gold -= it.cost; K.owned.push(it.id); sfx.level(); aMsg(talk().buy(it.name, pipName()));
   } else { sfx.pop(); aMsg(''); }
   if (shopTab === 'outfits') { if (own && K.wear[it.slot] === it.id) delete K.wear[it.slot]; else K.wear[it.slot] = it.id; }
   else if (shopTab === 'colors') K.color = it.id;
@@ -1087,7 +1151,7 @@ function endGame(k, score) {
   if (better) K.best[k] = score;
   saveK();
   const over = document.createElement('div'); over.className = 'a-over';
-  over.innerHTML = `<div class="cele"><div class="big">${better ? '🏆' : g.e}</div><h2>${g.best === 'high' ? `${score} points!` : `All pairs in ${score} moves!`}</h2><p>${better ? 'New best score!' : `Your best is ${prev}.`}</p>
+  over.innerHTML = `<div class="cele"><div class="big">${better ? '🏆' : g.e}</div><h2>${g.best === 'high' ? `${score} points!` : `All pairs in ${score} moves!`}</h2><p>${better ? talk().best : `Your best is ${prev}.`}</p>
     <button class="k-tool go" data-again>Play again (🪙 ${g.cost})</button><button class="k-tool alt" data-back>Back to arcade</button></div>`;
   over.querySelector('[data-again]').addEventListener('click', () => { if (K.gold < g.cost) { closeGame(); aMsg(`You need ${g.cost - K.gold} more coins to play again. Time for some math!`); } else startGame(k); });
   over.querySelector('[data-back]').addEventListener('click', closeGame);
