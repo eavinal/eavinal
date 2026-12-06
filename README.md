@@ -39,3 +39,6 @@ Gen Alpha-flavored quiz covering 6th grade standards: fractions (including divid
 - Each topic levels up after 3 correct in a row and drops a level after 2 misses
 
 Progress is saved in the browser on each device.
+
+## Publishing on itch.io
+Everything for an itch.io page (game ZIP, cover, screenshots and page text) is in [`itch/`](itch/). Follow [`itch/ITCH-UPLOAD-GUIDE.md`](itch/ITCH-UPLOAD-GUIDE.md).
